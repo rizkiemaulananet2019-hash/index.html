@@ -1,0 +1,2024 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Aplikasi Amprah PMMU — Pesantren Modern Misbahul Ulum</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter & Amiri (for Arabic Kop) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- SheetJS (xlsx) for real multi-sheet Excel export -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+            arabic: ['Amiri', 'serif'],
+          },
+          colors: {
+            emerald: {
+              950: '#022c22',
+              900: '#064e3b',
+              800: '#065f46',
+              700: '#047857',
+              600: '#059669',
+            },
+            gold: {
+              400: '#facc15',
+              500: '#d4af37',
+              600: '#b48a1c',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* Inline editable table inputs */
+    .cell-input {
+      width: 100%;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 0.375rem;
+      padding: 0.375rem 0.5rem;
+      min-height: 38px;
+      transition: all 0.15s ease;
+    }
+    .cell-input:hover {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+    }
+    .cell-input:focus {
+      outline: none;
+      background: #ffffff;
+      border-color: #059669;
+      box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.15);
+    }
+
+    /* Smooth touch scrolling for tables on HP (iOS/Android) */
+    .overflow-x-auto {
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-x: contain;
+    }
+
+    /* Prevent iOS Safari auto-zoom on input focus & improve mobile touch targets */
+    @media (max-width: 767px) {
+      input, select, textarea {
+        font-size: 16px !important;
+      }
+      .cell-input {
+        min-height: 40px;
+        min-width: 56px;
+      }
+      button {
+        touch-action: manipulation;
+      }
+    }
+
+    /* Official Kop Border */
+    .kop-double-border {
+      border-bottom: 3px double #0f172a;
+    }
+
+    /* Toast notification animation */
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .toast-enter { animation: slideUp 0.25s ease-out forwards; }
+
+    /* Print Styles */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .no-print { display: none !important; }
+      #print-area { display: block !important; }
+      .print-page-break { page-break-before: always; break-before: page; }
+      .print-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 9.5px;
+      }
+      .print-table th, .print-table td {
+        border: 1px solid #1e293b;
+        padding: 3px 5px;
+      }
+      .print-table th {
+        background-color: #ecfdf5 !important;
+        font-weight: 700;
+        text-align: center;
+      }
+      .print-avoid-break {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+    }
+    #print-area { display: none; }
+  </style>
+</head>
+<body class="antialiased overflow-x-hidden">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="no-print fixed bottom-5 right-5 z-[100] flex flex-col gap-2"></div>
+
+  <!-- ================= LOGIN OVERLAY (PASSWORD ONLY) ================= -->
+  <div id="login-overlay" class="no-print fixed inset-0 z-[120] bg-gradient-to-br from-emerald-950 via-emerald-900 to-slate-900 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-gold-500/30 my-auto">
+      <div class="bg-emerald-950 text-white p-6 text-center relative overflow-hidden">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-emerald-600 to-emerald-800 border border-gold-500/60 flex items-center justify-center shadow-lg mb-3">
+          <i data-lucide="shield-check" class="w-7 h-7 text-gold-400"></i>
+        </div>
+        <p class="font-arabic text-lg text-gold-400 leading-none mb-1">معهد مصباح العلوم الحديث</p>
+        <h2 class="text-xl font-extrabold tracking-tight">Aplikasi Amprah PMMU</h2>
+        <p class="text-xs text-emerald-200 mt-1">Pesantren Modern Misbahul Ulum • Bidang Pengajaran</p>
+      </div>
+
+      <div class="p-6 space-y-5">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">Pilih Peran (Opsional)</label>
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" onclick="selectLoginRole('wadir')" id="role-card-wadir" class="p-3 rounded-2xl border-2 border-emerald-600 bg-emerald-50 text-left transition">
+              <div class="flex items-center gap-2 text-emerald-900 font-bold text-sm">
+                <i data-lucide="crown" class="w-4 h-4 text-gold-600"></i>
+                Wadir
+              </div>
+              <p class="text-[11px] text-emerald-700 mt-1">Akses penuh semua 7 tab & pengaturan</p>
+            </button>
+            <button type="button" onclick="selectLoginRole('operator')" id="role-card-operator" class="p-3 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:border-emerald-400 text-left transition">
+              <div class="flex items-center gap-2 text-slate-800 font-bold text-sm">
+                <i data-lucide="user-cog" class="w-4 h-4 text-sky-600"></i>
+                Operator
+              </div>
+              <p class="text-[11px] text-slate-500 mt-1">Tahsin, Ekskul, KT & Rekap Izin</p>
+            </button>
+          </div>
+        </div>
+
+        <form onsubmit="handleLogin(event)" class="space-y-4">
+          <div>
+            <label for="login-password" class="block text-xs font-bold text-slate-700 mb-1.5">Password Akses</label>
+            <div class="relative">
+              <input id="login-password" type="password" required placeholder="Masukkan password..." class="w-full pl-4 pr-11 py-3 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600" />
+              <button type="button" onclick="togglePasswordVisibility('login-password', 'login-eye-icon')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-emerald-700 p-1">
+                <i id="login-eye-icon" data-lucide="eye" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <p id="login-error" class="hidden text-xs font-semibold text-rose-600 mt-2 flex items-center gap-1">
+              <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i>
+              <span>Password salah. Silakan coba lagi.</span>
+            </p>
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+            <i data-lucide="log-in" class="w-4 h-4"></i>
+            Masuk Aplikasi
+          </button>
+        </form>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-600 space-y-1">
+          <div class="font-bold text-slate-700">Password Default:</div>
+          <div class="flex justify-between"><span>Wadir Pengajaran:</span> <code class="font-bold text-emerald-800">wadir123</code></div>
+          <div class="flex justify-between"><span>Operator:</span> <code class="font-bold text-sky-800">operator123</code></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL PENGATURAN PASSWORD (KHUSUS WADIR) ================= -->
+  <div id="auth-settings-modal" class="no-print hidden fixed inset-0 z-[95] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
+      <div class="bg-emerald-900 text-white px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="key-round" class="w-5 h-5 text-gold-400"></i>
+          <h3 class="font-bold text-base">Pengaturan Password Akses</h3>
+        </div>
+        <button onclick="closeAuthSettingsModal()" class="text-emerald-200 hover:text-white p-1 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form onsubmit="saveAuthPasswords(event)" class="p-6 space-y-4">
+        <p class="text-xs text-slate-600 bg-emerald-50 border border-emerald-100 rounded-xl p-3">
+          Khusus <strong>Wadir Pengajaran</strong>. Sistem login hanya menggunakan password (tanpa email). Perubahan langsung tersimpan di browser ini.
+        </p>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Password Baru Wadir Pengajaran *</label>
+          <input type="text" id="set-pwd-wadir" required minlength="4" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Password Baru Operator *</label>
+          <input type="text" id="set-pwd-operator" required minlength="4" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeAuthSettingsModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-emerald-800 text-white hover:bg-emerald-900 shadow-sm transition flex items-center gap-2">
+            <i data-lucide="save" class="w-4 h-4"></i> Simpan Password
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Tambah/Edit Izin Dinas -->
+  <div id="dinas-modal" class="no-print hidden fixed inset-0 z-[80] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200">
+      <div class="bg-emerald-900 text-white px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="file-text" class="w-5 h-5 text-gold-400"></i>
+          <h3 id="dinas-modal-title" class="font-bold text-base">Tambah Keterangan Izin Dinas</h3>
+        </div>
+        <button onclick="closeDinasModal()" class="text-emerald-200 hover:text-white p-1 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="dinas-form" onsubmit="saveDinasForm(event)" class="p-6 space-y-4">
+        <input type="hidden" id="dinas-id" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Izin *</label>
+            <input type="date" id="dinas-tgl" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Jumlah JP *</label>
+            <input type="number" id="dinas-jp" min="0" required value="2" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Guru * (pilih atau ketik bebas)</label>
+          <input type="text" id="dinas-nama" list="guru-datalist" required placeholder="Ketik atau pilih nama guru..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          <datalist id="guru-datalist"></datalist>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Sesi</label>
+          <select id="dinas-sesi" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 bg-white">
+            <option value="Belajar Pagi">Belajar Pagi</option>
+            <option value="Belajar Siang">Belajar Siang</option>
+            <option value="Belajar Sore">Belajar Sore</option>
+            <option value="Tahfidz">Tahfidz</option>
+            <option value="Tahsin">Tahsin</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Keterangan Tugas / Dinas *</label>
+          <textarea id="dinas-ket" rows="3" required placeholder="Contoh: Mendampingi santri mengikuti lomba..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeDinasModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">Batal</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-emerald-800 text-white hover:bg-emerald-900 shadow-sm transition flex items-center gap-2">
+            <i data-lucide="save" class="w-4 h-4"></i> Simpan Data
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main App Wrapper (hidden during print) -->
+  <div class="no-print min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Mobile Backdrop -->
+    <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="hidden fixed inset-0 bg-slate-900/50 z-40 lg:hidden backdrop-blur-sm"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-72 bg-emerald-950 text-white flex flex-col transition-transform duration-300 -translate-x-full lg:translate-x-0 shadow-xl shrink-0">
+      <!-- Brand -->
+      <div class="p-5 border-b border-emerald-900/80 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-600 to-emerald-800 border border-gold-500/50 flex items-center justify-center shadow-lg shrink-0">
+            <i data-lucide="book-open-check" class="w-6 h-6 text-gold-400"></i>
+          </div>
+          <div>
+            <h1 class="font-extrabold text-base tracking-tight text-white leading-tight">Amprah PMMU</h1>
+            <p class="text-[11px] text-emerald-300/90 font-medium">Bid. Pengajaran • Lhokseumawe</p>
+          </div>
+        </div>
+        <button onclick="toggleSidebar(false)" class="lg:hidden text-emerald-300 hover:text-white p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Active Period Badge -->
+      <div class="px-4 pt-4">
+        <div class="bg-emerald-900/70 border border-emerald-800 rounded-xl p-3">
+          <div class="flex items-center justify-between text-[11px] text-emerald-300 mb-1">
+            <span>Periode Aktif</span>
+            <span class="inline-flex items-center gap-1 text-gold-400 font-semibold">
+              <span class="w-1.5 h-1.5 rounded-full bg-gold-400 animate-pulse"></span> Auto-Save
+            </span>
+          </div>
+          <div id="sidebar-period" class="font-bold text-sm text-white">November 2026</div>
+        </div>
+      </div>
+
+      <!-- Navigation -->
+      <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1">
+        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+          <span>Dashboard Ringkasan</span>
+        </button>
+        <button onclick="switchTab('surat')" data-tab="surat" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+          <i data-lucide="mail-open" class="w-4 h-4"></i>
+          <span>Surat Permohonan</span>
+        </button>
+        <button onclick="switchTab('struktur')" data-tab="struktur" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+          <i data-lucide="users" class="w-4 h-4"></i>
+          <span>Struktur Majelis Guru</span>
+        </button>
+        <button onclick="switchTab('jam')" data-tab="jam" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+          <i data-lucide="clock" class="w-4 h-4"></i>
+          <span>Rekap Jam Mengajar</span>
+        </button>
+        <button onclick="switchTab('tahsin')" data-tab="tahsin" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+          <i data-lucide="banknote" class="w-4 h-4"></i>
+          <span>Amprah Tahsin, Ekskul & KT</span>
+        </button>
+        <button onclick="switchTab('izin')" data-tab="izin" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+          <i data-lucide="calendar-x-2" class="w-4 h-4"></i>
+          <span>Rekap Izin & Pengganti</span>
+        </button>
+        <button onclick="switchTab('dinas')" data-tab="dinas" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+          <i data-lucide="briefcase" class="w-4 h-4"></i>
+          <span>Keterangan Izin Dinas</span>
+        </button>
+      </nav>
+
+      <!-- Data Management Footer -->
+      <div class="p-3 border-t border-emerald-900/80 space-y-2 bg-emerald-950">
+        <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-emerald-900/60 border border-emerald-800/80">
+          <div class="min-w-0">
+            <div class="text-[10px] text-emerald-300 uppercase tracking-wider">Login Sebagai</div>
+            <div id="sidebar-role-badge" class="text-xs font-extrabold text-gold-400 truncate">Wadir Pengajaran</div>
+          </div>
+          <button onclick="logout()" title="Keluar / Ganti Akun" class="p-2 rounded-lg bg-rose-900/70 hover:bg-rose-800 text-rose-100 transition shrink-0">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <button id="btn-auth-settings" onclick="openAuthSettingsModal()" class="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-xs font-bold text-emerald-100 border border-emerald-700 transition">
+          <i data-lucide="key-round" class="w-3.5 h-3.5 text-gold-400"></i> Atur Password Akses
+        </button>
+        <button id="btn-new-month" onclick="confirmNewMonth()" class="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-xs font-bold text-white shadow-sm transition">
+          <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i> Duplikat / Mulai Bulan Baru
+        </button>
+        <div id="wadir-backup-actions" class="grid grid-cols-2 gap-2">
+          <button onclick="backupJSON()" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl bg-emerald-900/80 hover:bg-emerald-800 text-xs font-semibold text-emerald-100 border border-emerald-800 transition">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> Backup
+          </button>
+          <label class="cursor-pointer flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl bg-emerald-900/80 hover:bg-emerald-800 text-xs font-semibold text-emerald-100 border border-emerald-800 transition">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i> Restore
+            <input type="file" accept=".json" onchange="restoreJSON(event)" class="hidden" />
+          </label>
+        </div>
+        <button id="btn-reset-data" onclick="confirmResetData()" class="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-rose-950/60 hover:bg-rose-900/80 text-xs font-semibold text-rose-200 border border-rose-800/60 transition">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset Data Asli Nov 2026
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Topbar -->
+      <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-xl hover:bg-slate-100 text-slate-700">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <div class="truncate">
+            <h2 id="page-title" class="font-bold text-slate-900 text-base sm:text-lg truncate">Dashboard Ringkasan</h2>
+            <p class="text-xs text-slate-500 hidden sm:block">Pesantren Modern Misbahul Ulum — Bidang Pengajaran</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="exportExcel()" class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Export Excel</span>
+          </button>
+
+          <!-- Print Dropdown -->
+          <div class="relative">
+            <button onclick="togglePrintMenu()" class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+              <i data-lucide="printer" class="w-4 h-4"></i>
+              <span class="hidden sm:inline">Cetak / PDF</span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+            </button>
+            <div id="print-menu" class="hidden absolute right-0 mt-2 w-60 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 z-50">
+              <button onclick="printDocument('active')" class="w-full text-left px-4 py-2.5 text-sm hover:bg-emerald-50 text-slate-700 flex items-center gap-2.5">
+                <i data-lucide="file" class="w-4 h-4 text-emerald-700"></i>
+                <div>
+                  <div class="font-semibold">Cetak Halaman Aktif</div>
+                  <div class="text-[11px] text-slate-500">Hanya tab yang sedang dibuka</div>
+                </div>
+              </button>
+              <button onclick="printDocument('bundle')" class="w-full text-left px-4 py-2.5 text-sm hover:bg-emerald-50 text-slate-700 flex items-center gap-2.5 border-t border-slate-100">
+                <i data-lucide="layers" class="w-4 h-4 text-gold-600"></i>
+                <div>
+                  <div class="font-semibold">Bundel Lengkap Amprah</div>
+                  <div class="text-[11px] text-slate-500">Surat + Struktur + Jam + Izin + Dinas</div>
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Content Container -->
+      <main class="flex-1 p-4 sm:p-6 max-w-full overflow-x-hidden">
+
+        <!-- ================= TAB 1: DASHBOARD ================= -->
+        <section id="tab-dashboard" class="tab-panel space-y-6">
+          <!-- Hero Welcome Banner -->
+          <div class="bg-gradient-to-r from-emerald-950 via-emerald-900 to-emerald-800 rounded-2xl p-6 text-white shadow-lg border border-emerald-700/50 relative overflow-hidden">
+            <div class="absolute -right-10 -top-10 w-56 h-56 rounded-full bg-gold-500/10 blur-2xl"></div>
+            <div class="relative flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div>
+                <p class="font-arabic text-xl text-gold-400 mb-1">معهد مصباح العلوم الحديث</p>
+                <h3 class="text-2xl font-extrabold tracking-tight">Sistem Rekap & Pengajuan Amprah</h3>
+                <p class="text-emerald-200 text-sm mt-1">Kelola struktur majelis guru, jam mengajar, izin & pengganti, hingga cetak PDF/Excel secara otomatis dan akurat.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 bg-white/10 backdrop-blur-sm p-3 rounded-xl border border-white/15 shrink-0">
+                <div class="text-xs text-emerald-200 font-medium mr-1">Bulan/Tahun Aktif:</div>
+                <input id="quick-bulan" type="text" onchange="updatePeriod(this.value)" class="px-3 py-1.5 rounded-lg bg-white text-slate-900 font-bold text-sm w-40 focus:outline-none focus:ring-2 focus:ring-gold-400" />
+              </div>
+            </div>
+          </div>
+
+          <!-- KPI Cards Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4" id="kpi-grid"></div>
+
+          <!-- Status Ringkasan & Quick Actions -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 space-y-6">
+              <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                <div class="flex items-center justify-between mb-4">
+                  <h4 class="font-bold text-slate-900 flex items-center gap-2">
+                    <i data-lucide="pie-chart" class="w-4 h-4 text-emerald-700"></i>
+                    Ringkasan Komposisi Status Majelis Guru
+                  </h4>
+                  <button onclick="switchTab('struktur')" class="text-xs font-semibold text-emerald-700 hover:underline">Kelola Guru →</button>
+                </div>
+                <div id="status-summary-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+              </div>
+
+              <!-- Daftar Cepat Guru CUTI -->
+              <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                <div class="flex items-center justify-between mb-3">
+                  <h4 class="font-bold text-slate-900 flex items-center gap-2">
+                    <i data-lucide="user-minus" class="w-4 h-4 text-rose-600"></i>
+                    Daftar Cepat Guru Berstatus CUTI
+                  </h4>
+                  <button onclick="switchTab('jam')" class="text-xs font-semibold text-emerald-700 hover:underline">Lihat di Rekap Jam →</button>
+                </div>
+                <div id="cuti-list" class="flex flex-wrap gap-2"></div>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
+              <div>
+                <h4 class="font-bold text-slate-900 flex items-center gap-2 mb-4">
+                  <i data-lucide="zap" class="w-4 h-4 text-gold-600"></i>
+                  Aksi Cepat
+                </h4>
+                <div class="space-y-2.5">
+                  <button onclick="openGuruModal()" class="w-full flex items-center gap-3 p-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 font-semibold text-sm transition text-left">
+                    <div class="w-8 h-8 rounded-lg bg-emerald-700 text-white flex items-center justify-center"><i data-lucide="user-plus" class="w-4 h-4"></i></div>
+                    Tambah Guru Baru
+                  </button>
+                  <button onclick="openDinasModal()" class="w-full flex items-center gap-3 p-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 font-semibold text-sm transition text-left">
+                    <div class="w-8 h-8 rounded-lg bg-amber-600 text-white flex items-center justify-center"><i data-lucide="file-plus" class="w-4 h-4"></i></div>
+                    Catat Izin Dinas Baru
+                  </button>
+                  <button onclick="printDocument('bundle')" class="w-full flex items-center gap-3 p-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 font-semibold text-sm transition text-left">
+                    <div class="w-8 h-8 rounded-lg bg-slate-800 text-white flex items-center justify-center"><i data-lucide="printer" class="w-4 h-4"></i></div>
+                    Cetak Bundel Lengkap (PDF)
+                  </button>
+                </div>
+              </div>
+              <div class="mt-4 pt-4 border-t border-slate-100 text-[11px] text-slate-500 flex items-center gap-1.5">
+                <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
+                Seluruh perubahan tersimpan otomatis di browser Anda.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= TAB 5: AMPRAH TAHSIN, EKSKUL & KT (BARU) ================= -->
+        <section id="tab-tahsin" class="tab-panel hidden space-y-4">
+          <!-- Kop Resmi & Pengaturan Tarif -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+              <div>
+                <h3 class="font-extrabold text-emerald-950 text-base">MISBAHUL ULUM MODERN ISLAMIC BOARDING SCHOOL</h3>
+                <p class="text-xs font-semibold text-emerald-800">EDUCATION DEPARTMENT — Jln. Tgk. Chik Di Paloh Sp. IV Paloh Kec. Muara Satu Kota Lhokseumawe Provinsi Aceh 24353</p>
+              </div>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold-500/15 text-amber-800 border border-gold-500/40 text-xs font-bold shrink-0">
+                <i data-lucide="calculator" class="w-3.5 h-3.5"></i> Kalkulasi Honor Otomatis
+              </span>
+            </div>
+
+            <!-- Pengaturan Tarif Editable -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200">
+                <label class="block text-[11px] font-bold text-emerald-900 mb-1">Tarif Kitab Kuning (2 Less / Masuk)</label>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-bold text-emerald-800">Rp</span>
+                  <input type="number" id="tarif-kk" min="0" step="500" onchange="updateTarif('kk', this.value)" class="w-full px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-white font-bold text-sm text-emerald-950 focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+                </div>
+              </div>
+              <div class="p-3 rounded-xl bg-sky-50/70 border border-sky-200">
+                <label class="block text-[11px] font-bold text-sky-900 mb-1">Tarif Ekskul (2 Less / Masuk)</label>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-bold text-sky-800">Rp</span>
+                  <input type="number" id="tarif-ekskul" min="0" step="500" onchange="updateTarif('ekskul', this.value)" class="w-full px-2.5 py-1.5 rounded-lg border border-sky-300 bg-white font-bold text-sm text-sky-950 focus:outline-none focus:ring-2 focus:ring-sky-600" />
+                </div>
+              </div>
+              <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200">
+                <label class="block text-[11px] font-bold text-amber-900 mb-1">Tarif Tahsin (1 Less / Masuk)</label>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-bold text-amber-800">Rp</span>
+                  <input type="number" id="tarif-tahsin" min="0" step="500" onchange="updateTarif('tahsin', this.value)" class="w-full px-2.5 py-1.5 rounded-lg border border-amber-300 bg-white font-bold text-sm text-amber-950 focus:outline-none focus:ring-2 focus:ring-amber-600" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Toolbar Pencarian & Aksi -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-1">
+              <div class="relative flex-1 max-w-md w-full">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input id="tahsin-search" oninput="renderTahsin()" placeholder="Cari nama guru..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="openGuruModal()" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+                  <i data-lucide="user-plus" class="w-4 h-4"></i> Tambah Guru
+                </button>
+                <button onclick="resetTahsinToDefault()" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-semibold border border-slate-300 transition">
+                  <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Reset ke Data PDF
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tabel Interaktif Amprah Tahsin, Ekskul & KT -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs min-w-[980px]">
+                <thead class="bg-emerald-950 text-white text-[10px] sm:text-[11px] uppercase tracking-wider">
+                  <tr>
+                    <th rowspan="2" class="py-2 px-2 border-r border-emerald-900 w-10 text-center">No</th>
+                    <th rowspan="2" class="py-2 px-3 border-r border-emerald-900 text-left min-w-[210px]">Nama Guru</th>
+                    <th colspan="4" class="py-1.5 px-2 border-b border-r border-emerald-900 text-center bg-emerald-900">JUMLAH JAM / BULAN</th>
+                    <th colspan="2" class="py-1.5 px-2 border-b border-r border-emerald-900 text-center bg-emerald-800">KITAB KUNING (2 Less)</th>
+                    <th colspan="2" class="py-1.5 px-2 border-b border-r border-emerald-900 text-center bg-sky-900">EKSKUL (2 Less)</th>
+                    <th colspan="2" class="py-1.5 px-2 border-b border-r border-emerald-900 text-center bg-amber-800">TAHSIN (1 Less)</th>
+                    <th rowspan="2" class="py-2 px-2 border-r border-emerald-900 text-center min-w-[120px] bg-emerald-950">TOTAL BAYAR<br>KT, EKSKUL & TAHSIN</th>
+                    <th rowspan="2" class="py-2 px-2 text-center w-12">Hapus</th>
+                  </tr>
+                  <tr class="text-[10px]">
+                    <th class="py-1.5 px-1.5 border-r border-emerald-800 bg-emerald-900/90 text-center w-14">MG PMMU</th>
+                    <th class="py-1.5 px-1.5 border-r border-emerald-800 bg-emerald-900/90 text-center w-16">SERT/INP</th>
+                    <th class="py-1.5 px-1.5 border-r border-emerald-800 bg-emerald-900/90 text-center w-14">SIANG</th>
+                    <th class="py-1.5 px-1.5 border-r border-emerald-800 bg-emerald-900 text-center w-14">TOTAL</th>
+                    <th class="py-1.5 px-1.5 border-r border-emerald-700 bg-emerald-800/90 text-center w-16">Jml Masuk</th>
+                    <th class="py-1.5 px-2 border-r border-emerald-700 bg-emerald-800/90 text-right w-24">Total Bayar</th>
+                    <th class="py-1.5 px-1.5 border-r border-sky-800 bg-sky-900/90 text-center w-16">Jml Masuk</th>
+                    <th class="py-1.5 px-2 border-r border-sky-800 bg-sky-900/90 text-right w-24">Total Bayar</th>
+                    <th class="py-1.5 px-1.5 border-r border-amber-700 bg-amber-800/90 text-center w-16">Jml Masuk</th>
+                    <th class="py-1.5 px-2 border-r border-amber-700 bg-amber-800/90 text-right w-24">Total Bayar</th>
+                  </tr>
+                </thead>
+                <tbody id="tahsin-tbody" class="divide-y divide-slate-100"></tbody>
+                <tfoot id="tahsin-tfoot" class="bg-emerald-50 font-bold text-emerald-950 border-t-2 border-emerald-700"></tfoot>
+              </table>
+            </div>
+          </div>
+
+          <!-- Blok Tanda Tangan Resmi -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm" id="tahsin-signature-preview"></div>
+        </section>
+
+        <!-- ================= TAB 6: REKAP IZIN & PENGGANTI ================= -->
+                </div>
+                <button type="button" onclick="clearSignatureAssets()" class="text-[11px] text-rose-600 hover:underline font-medium">Hapus semua gambar TTD & Stempel</button>
+              </div>
+            </div>
+
+            <!-- Live Preview A4 Card -->
+            <div class="xl:col-span-7">
+              <div class="bg-white rounded-2xl border border-slate-200 shadow-md p-6 sm:p-10 text-slate-900" id="surat-preview"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= TAB 3: STRUKTUR MAJELIS GURU ================= -->
+        <section id="tab-struktur" class="tab-panel hidden space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div class="flex flex-col sm:flex-row gap-2.5 flex-1">
+              <div class="relative flex-1 max-w-md">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input id="struktur-search" oninput="renderStruktur()" placeholder="Cari nama, jabatan, atau wali kelas..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+              </div>
+              <select id="struktur-filter" onchange="renderStruktur()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                <option value="">Semua Status Guru</option>
+                <option value="Tetap">Tetap</option>
+                <option value="T. Tetap">T. Tetap</option>
+                <option value="Pengabdian PMMU">Pengabdian PMMU</option>
+                <option value="Pengabdian Gontor">Pengabdian Gontor</option>
+                <option value="Guru Tugas Sidogiri">Guru Tugas Sidogiri</option>
+              </select>
+            </div>
+            <button onclick="openGuruModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-sm font-semibold shadow-sm transition shrink-0">
+              <i data-lucide="user-plus" class="w-4 h-4"></i> Tambah Guru
+            </button>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left">
+                <thead class="bg-emerald-950 text-white text-xs uppercase tracking-wider">
+                  <tr>
+                    <th class="py-3.5 px-3 text-center w-12">No</th>
+                    <th class="py-3.5 px-4 min-w-[220px]">Nama Guru</th>
+                    <th class="py-3.5 px-4 min-w-[260px]">Jabatan / Tugas</th>
+                    <th class="py-3.5 px-3 min-w-[150px]">Status Guru</th>
+                    <th class="py-3.5 px-3 text-center w-28">Wali Kelas</th>
+                    <th class="py-3.5 px-3 text-center w-28">KET</th>
+                    <th class="py-3.5 px-3 text-center w-24">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="struktur-tbody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= TAB 4: REKAP JAM MENGAJAR ================= -->
+        <section id="tab-jam" class="tab-panel hidden space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3 flex-1">
+              <div class="relative flex-1 max-w-md w-full">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input id="jam-search" oninput="renderJam()" placeholder="Cari nama guru atau keterangan (misal: CUTI)..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+              </div>
+              <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 bg-rose-50 px-3 py-2 rounded-xl border border-rose-200 cursor-pointer shrink-0">
+                <input type="checkbox" id="jam-filter-cuti" onchange="renderJam()" class="rounded text-rose-600 focus:ring-rose-500" />
+                Hanya Guru CUTI
+              </label>
+            </div>
+            <button onclick="openGuruModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-sm font-semibold shadow-sm transition shrink-0">
+              <i data-lucide="user-plus" class="w-4 h-4"></i> Tambah Guru
+            </button>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm">
+                <thead class="bg-emerald-950 text-white text-xs uppercase tracking-wider">
+                  <tr>
+                    <th rowspan="2" class="py-2.5 px-3 border-r border-emerald-900 w-12 text-center">No</th>
+                    <th rowspan="2" class="py-2.5 px-4 border-r border-emerald-900 text-left min-w-[240px]">Nama Guru</th>
+                    <th colspan="3" class="py-2 px-3 border-b border-r border-emerald-900 text-center bg-emerald-900">JUMLAH JAM / BULAN</th>
+                    <th rowspan="2" class="py-2.5 px-3 border-r border-emerald-900 text-center w-24">TOTAL</th>
+                    <th rowspan="2" class="py-2.5 px-3 border-r border-emerald-900 text-center w-32">KET</th>
+                    <th rowspan="2" class="py-2.5 px-3 text-center w-16">Hapus</th>
+                  </tr>
+                  <tr class="bg-emerald-900/90 text-[11px]">
+                    <th class="py-2 px-2 border-r border-emerald-800 w-28 text-center">MG PMMU</th>
+                    <th class="py-2 px-2 border-r border-emerald-800 w-32 text-center">SERT/INP/PNS</th>
+                    <th class="py-2 px-2 border-r border-emerald-800 w-32 text-center">BELAJAR SIANG</th>
+                  </tr>
+                </thead>
+                <tbody id="jam-tbody" class="divide-y divide-slate-100"></tbody>
+                <tfoot id="jam-tfoot" class="bg-emerald-50 font-bold text-emerald-950 border-t-2 border-emerald-700"></tfoot>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= TAB 5: REKAP IZIN & PENGGANTI ================= -->
+        <section id="tab-izin" class="tab-panel hidden space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div class="relative flex-1 max-w-md w-full">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="izin-search" oninput="renderIzin()" placeholder="Cari nama guru..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+            </div>
+            <span class="text-xs text-slate-500 flex items-center gap-1">
+              <i data-lucide="info" class="w-3.5 h-3.5 text-emerald-700"></i> Input angka langsung di tabel — total otomatis terhitung.
+            </span>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs sm:text-sm">
+                <thead class="bg-emerald-950 text-white text-[11px] uppercase tracking-wider">
+                  <tr>
+                    <th rowspan="2" class="py-2 px-2 border-r border-emerald-900 w-10 text-center">No</th>
+                    <th rowspan="2" class="py-2 px-3 border-r border-emerald-900 text-left min-w-[200px]">Nama Guru</th>
+                    <th colspan="5" class="py-1.5 px-2 border-b border-r border-emerald-900 text-center bg-emerald-900">IZIN NGAJAR</th>
+                    <th rowspan="2" class="py-2 px-2 border-r border-emerald-900 text-center w-20 bg-emerald-900/70">IZIN<br>TAHFIZ</th>
+                    <th rowspan="2" class="py-2 px-2 border-r border-emerald-900 text-center w-20 bg-emerald-900/70">IZIN<br>TAHSIN</th>
+                    <th rowspan="2" class="py-2 px-2 border-r border-emerald-900 text-center w-24 bg-amber-800/80">PENGGANTI</th>
+                    <th rowspan="2" class="py-2 px-2 text-center w-28">KET</th>
+                  </tr>
+                  <tr class="bg-emerald-900/90 text-[10px]">
+                    <th class="py-1.5 px-1.5 border-r border-emerald-800 w-16 text-center">Dinas</th>
+                    <th class="py-1.5 px-1.5 border-r border-emerald-800 w-16 text-center">Terlambat</th>
+                    <th class="py-1.5 px-1.5 border-r border-emerald-800 w-16 text-center">Sakit</th>
+                    <th class="py-1.5 px-1.5 border-r border-emerald-800 w-16 text-center">Alpa</th>
+                    <th class="py-1.5 px-1.5 border-r border-emerald-800 w-16 text-center">Izin</th>
+                  </tr>
+                </thead>
+                <tbody id="izin-tbody" class="divide-y divide-slate-100"></tbody>
+                <tfoot id="izin-tfoot" class="bg-emerald-50 font-bold text-emerald-950 border-t-2 border-emerald-700"></tfoot>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= TAB 6: KETERANGAN IZIN DINAS ================= -->
+        <section id="tab-dinas" class="tab-panel hidden space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div class="relative flex-1 max-w-md w-full">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="dinas-search" oninput="renderDinas()" placeholder="Cari nama guru atau keterangan dinas..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+            </div>
+            <button onclick="openDinasModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-sm font-semibold shadow-sm transition shrink-0">
+              <i data-lucide="plus" class="w-4 h-4"></i> Tambah Izin Dinas
+            </button>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left">
+                <thead class="bg-emerald-950 text-white text-xs uppercase tracking-wider">
+                  <tr>
+                    <th class="py-3.5 px-3 text-center w-12">No</th>
+                    <th class="py-3.5 px-4 w-36">Tgl Izin</th>
+                    <th class="py-3.5 px-4 min-w-[200px]">Nama Guru</th>
+                    <th class="py-3.5 px-4 min-w-[280px]">Keterangan</th>
+                    <th class="py-3.5 px-3 text-center w-32">Sesi</th>
+                    <th class="py-3.5 px-3 text-center w-20">JP</th>
+                    <th class="py-3.5 px-3 text-center w-24">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="dinas-tbody" class="divide-y divide-slate-100"></tbody>
+                <tfoot id="dinas-tfoot" class="bg-emerald-50 font-bold text-emerald-950 border-t-2 border-emerald-700"></tfoot>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Hidden Print Area (Generated dynamically on print) -->
+  <div id="print-area"></div>
+
+  <script>
+    const STORAGE_KEY = 'amprah_pmmu_state_v1';
+    const AUTH_KEY = 'amprah_pmmu_auth_v2';
+    const SESSION_KEY = 'amprah_pmmu_session_v2';
+
+    const DEFAULT_PASSWORDS = {
+      wadir: 'wadir123',
+      operator: 'operator123'
+    };
+
+    const OPERATOR_ALLOWED_TABS = ['tahsin', 'izin'];
+    let currentUserRole = null;
+
+    function getAuthPasswords() {
+      try {
+        const raw = localStorage.getItem(AUTH_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.wadir && parsed.operator) return parsed;
+        }
+      } catch (e) {}
+      return { ...DEFAULT_PASSWORDS };
+    }
+
+    function selectLoginRole(role) {
+      const wCard = document.getElementById('role-card-wadir');
+      const oCard = document.getElementById('role-card-operator');
+      if (role === 'wadir') {
+        wCard.className = 'p-3 rounded-2xl border-2 border-emerald-600 bg-emerald-50 text-left transition';
+        oCard.className = 'p-3 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:border-emerald-400 text-left transition';
+      } else {
+        oCard.className = 'p-3 rounded-2xl border-2 border-sky-600 bg-sky-50 text-left transition';
+        wCard.className = 'p-3 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:border-emerald-400 text-left transition';
+      }
+      document.getElementById('login-password').focus();
+    }
+
+    function togglePasswordVisibility(inputId, iconId) {
+      const input = document.getElementById(inputId);
+      const icon = document.getElementById(iconId);
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.setAttribute('data-lucide', 'eye-off');
+      } else {
+        input.type = 'password';
+        icon.setAttribute('data-lucide', 'eye');
+      }
+      lucide.createIcons();
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const pwd = document.getElementById('login-password').value;
+      const errEl = document.getElementById('login-error');
+      const auth = getAuthPasswords();
+
+      if (pwd === auth.wadir) {
+        currentUserRole = 'wadir';
+      } else if (pwd === auth.operator) {
+        currentUserRole = 'operator';
+      } else {
+        errEl.classList.remove('hidden');
+        document.getElementById('login-password').value = '';
+        document.getElementById('login-password').focus();
+        return;
+      }
+
+      errEl.classList.add('hidden');
+      localStorage.setItem(SESSION_KEY, currentUserRole);
+      applyRoleAccess();
+      document.getElementById('login-overlay').classList.add('hidden');
+      document.getElementById('login-password').value = '';
+      showToast(`Selamat datang, ${currentUserRole === 'wadir' ? 'Wadir Pengajaran' : 'Operator'}!`);
+    }
+
+    function logout() {
+      localStorage.removeItem(SESSION_KEY);
+      currentUserRole = null;
+      document.getElementById('login-overlay').classList.remove('hidden');
+      document.getElementById('login-error').classList.add('hidden');
+      document.getElementById('login-password').value = '';
+      lucide.createIcons();
+    }
+
+    function applyRoleAccess() {
+      const isOperator = currentUserRole === 'operator';
+      const badge = document.getElementById('sidebar-role-badge');
+      if (badge) {
+        badge.textContent = isOperator ? 'Operator (Terbatas)' : 'Wadir Pengajaran';
+        badge.className = isOperator
+          ? 'text-xs font-extrabold text-sky-300 truncate'
+          : 'text-xs font-extrabold text-gold-400 truncate';
+      }
+
+      // Sembunyikan/tampilkan menu navigasi sesuai peran
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const tab = btn.dataset.tab;
+        if (isOperator && !OPERATOR_ALLOWED_TABS.includes(tab)) {
+          btn.classList.add('hidden');
+        } else {
+          btn.classList.remove('hidden');
+        }
+      });
+
+      // Tombol khusus Wadir di sidebar
+      ['btn-auth-settings', 'btn-new-month', 'wadir-backup-actions', 'btn-reset-data'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', isOperator);
+      });
+
+      // Kunci pengaturan tarif untuk Operator
+      ['tarif-kk', 'tarif-ekskul', 'tarif-tahsin'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.disabled = isOperator;
+          el.classList.toggle('opacity-60', isOperator);
+          el.classList.toggle('cursor-not-allowed', isOperator);
+        }
+      });
+
+      // Pindah ke tab default sesuai peran
+      if (isOperator && !OPERATOR_ALLOWED_TABS.includes(currentTab)) {
+        switchTab('tahsin');
+      } else if (!isOperator) {
+        switchTab(currentTab || 'dashboard');
+      }
+    }
+
+    function openAuthSettingsModal() {
+      if (currentUserRole !== 'wadir') {
+        showToast('Hanya Wadir Pengajaran yang dapat mengubah password', 'error');
+        return;
+      }
+      const auth = getAuthPasswords();
+      document.getElementById('set-pwd-wadir').value = auth.wadir;
+      document.getElementById('set-pwd-operator').value = auth.operator;
+      document.getElementById('auth-settings-modal').classList.remove('hidden');
+    }
+
+    function closeAuthSettingsModal() {
+      document.getElementById('auth-settings-modal').classList.add('hidden');
+    }
+
+    function saveAuthPasswords(e) {
+      e.preventDefault();
+      const wadir = document.getElementById('set-pwd-wadir').value.trim();
+      const operator = document.getElementById('set-pwd-operator').value.trim();
+      if (wadir === operator) {
+        showToast('Password Wadir dan Operator tidak boleh sama!', 'error');
+        return;
+      }
+      localStorage.setItem(AUTH_KEY, JSON.stringify({ wadir, operator }));
+      closeAuthSettingsModal();
+      showToast('Password Wadir & Operator berhasil diperbarui');
+    }
+
+    // ================= DEFAULT DATA NOVEMBER 2026 (DARI PDF) =================
+    const TAHSIN_DEFAULT_MAP = [
+      ['Al Mazani', 5, 0, 4], ['Al Munadia', 0, 0, 0], ['Alaika Busro', 0, 0, 6], ['Almunadia', 0, 0, 5],
+      ['Amal Ihsan', 1, 1, 3], ['Amalia Izka', 0, 0, 0], ['Andriani', 0, 0, 0], ['Anidar', 0, 0, 4],
+      ['Aqila Zahra Nur Fatihah', 0, 2, 0], ['Asfihani', 0, 0, 0], ['Asiilah Tahaanii', 0, 3, 6], ['Asmawati', 0, 2, 6],
+      ['Asri Firdausia', 0, 2, 6], ['Bambang Prayanto Eka Putra', 0, 1, 6], ['Charina Edriaty', 0, 1, 0], ['Cut Herni Agustina', 0, 0, 0],
+      ['Cut Noni Rosalia Indah', 0, 3, 6], ['Cut Qathrunnada', 2, 2, 5], ['Danis Ara Fayyaza Zahra S', 0, 3, 0], ['Dara Mutia', 0, 0, 0],
+      ['Darwin', 0, 1, 4], ['Dedi Arifin', 1, 1, 6], ['Depita Saputri', 0, 0, 0], ['Devi Fitriani', 3, 0, 5],
+      ['Fahmi', 0, 0, 5], ['H. Musrizal', 0, 1, 0], ['Hasanuddin', 0, 1, 6], ['Hasballah', 0, 0, 3],
+      ['Husnalita', 0, 0, 0], ["Husnul Mau'izhah Lathifah", 0, 0, 6], ['Ida Wahyuni', 4, 3, 6], ['Intan Laily Fazra', 0, 0, 0],
+      ['Iral Nirwana Sari', 0, 0, 0], ['Islahuddin', 2, 1, 4], ['Islahul Mukmin', 0, 0, 0], ['Ismaturrahmi', 0, 0, 0],
+      ['Juanda', 1, 1, 6], ['Khadijah', 3, 3, 3], ['Khairidhayani', 0, 0, 0], ['Khairizad Akmal', 0, 1, 5],
+      ['Liwaul Maghfirah', 0, 2, 5], ['M. Ali Saputra', 1, 0, 6], ['M. Fahmi Firmatulloh', 0, 0, 0], ['Marhalim', 1, 0, 4],
+      ['Martunis', 3, 0, 6], ['Marwani', 4, 0, 6], ['Mauliana', 1, 0, 6], ['Meutia Ismanidar', 3, 1, 4],
+      ['Mira Khairani', 0, 0, 0], ['Moch Mukhdor', 0, 0, 0], ['Muhajir', 1, 1, 5], ['Muhammad Irfan', 1, 1, 6],
+      ['Muhammad Latif', 1, 1, 6], ['Muhammad Rizal', 0, 0, 0], ['Mukarramah', 0, 0, 0], ['Mulyadi', 4, 0, 5],
+      ['Mumtazahnia Hasibuan', 0, 2, 0], ['Munadia Fonna', 0, 0, 6], ['Munawar', 1, 0, 5], ['Munawir', 0, 0, 0],
+      ["Mus'adah", 5, 0, 6], ['Mustiadi', 1, 0, 6], ['Mutia Ulfah', 4, 0, 5], ['Nardha', 0, 0, 0],
+      ['Natasya Zariani', 0, 0, 0], ['Nisa Julianda', 0, 0, 0], ['Novia Athaira', 4, 3, 5], ['Nur Anissa', 0, 0, 0],
+      ['Nur Maisyatul Kalima', 0, 3, 0], ['Nurhayati M', 0, 0, 0], ['Nurhayati U', 4, 0, 6], ['Nurillah Purnama Sari', 0, 3, 6],
+      ['Raudhatul Jannah', 0, 0, 0], ['Restu Mulia', 2, 1, 4], ['Ridha Umami', 0, 0, 0], ['Rifaldi Adraka', 0, 1, 6],
+      ['Risky Fadhilah', 0, 0, 0], ['Rizkie Maulana', 5, 4, 1], ['Ruslan', 1, 0, 6], ['Safriani', 3, 0, 5],
+      ['Safrizal', 1, 0, 4], ['Salmiyati', 0, 0, 0], ['Siti Ayunda Safitri', 0, 0, 0], ['Siti Mahanum', 1, 0, 6],
+      ['Sri Meutia', 0, 0, 0], ['Sri Wahyuni', 0, 0, 0], ['Sumiati', 0, 0, 6], ['Tgk Zainal Abidin', 4, 0, 6],
+      ['Umiyanti', 0, 3, 6], ['Zainuddin Amir', 0, 0, 4], ['Zikri', 4, 0, 6]
+    ];
+
+    function normalizeNameKey(str) {
+      return String(str || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    }
+
+    function applyDefaultTahsinToTeachers(teachers) {
+      return teachers.map(t => {
+        const key = normalizeNameKey(t.nama);
+        const found = TAHSIN_DEFAULT_MAP.find(([n]) => key.startsWith(normalizeNameKey(n)) || normalizeNameKey(n).startsWith(key.slice(0, 10)));
+        if (found) {
+          return { ...t, kk: found[1], ekskul: found[2], tahsin: found[3] };
+        }
+        return { ...t, kk: t.kk || 0, ekskul: t.ekskul || 0, tahsin: t.tahsin || 0 };
+      });
+    }
+
+    function formatRupiah(num) {
+      return 'Rp ' + (Number(num) || 0).toLocaleString('id-ID');
+    }
+
+    function getDefaultState() {
+      const teachers = [
+        { nama: 'Martunis, S.Pd., Gr., M.Hum., M.Pd.', jabatan: '1. Direktur Pesantren\n2. Penanggungjawab & Pembina Tahfidz dan Kitab Kuning\n3. Penanggungjawab Guru Tugas Sidogiri dan Guru Pengabdian Gontor', status: 'Tetap', wali: '', ket: 'Rangkap', mg: 12, sert: 0, siang: 0, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 2, izTahfiz: 0, izTahsin: 0, pengganti: 0 },
+        { nama: 'M. Ali Saputra, S.Pd.I', jabatan: '1. Wakil Direktur 1 Bid. Kelembagaan Tata Kerja, Humas, Sarana dan Pra Sarana', status: 'Tetap', wali: '6C', ket: '', mg: 0, sert: 22, siang: 2, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 0 },
+        { nama: 'Rizkie Maulana, S.Pd', jabatan: '1. Wakil Direktur 2 Bid. Pengajaran Putra dan Putri\n2. Sekretaris Pesantren / Sekretaris Direktur\n3. Admin Pesantren\n4. Penanggungjawab Kurikulum dan Evaluasi Akademik', status: 'Tetap', wali: '6A', ket: 'Rangkap', mg: 24, sert: 0, siang: 6, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 0 },
+        { nama: 'Zikri, S.Pd', jabatan: '1. Wakil Direktur 3 Bid. Pengasuhan Putra', status: 'Tetap', wali: '6B', ket: '', mg: 27, sert: 0, siang: 2, jamKet: '', izDinas: 6, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 0 },
+        { nama: 'Safriani, S.Pd.I', jabatan: '1. Wakil Direktur 4 Bid. Pengasuhan Putri', status: 'Tetap', wali: '3G', ket: '', mg: 0, sert: 27, siang: 2, jamKet: '', izDinas: 5, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 0 },
+        { nama: 'Amal Ihsan, Lc., S.Pd', jabatan: '1. Pembina OSPMMU Putra\n2. Operator Pengasuhan Putra', status: 'Tetap', wali: '1C', ket: 'Rangkap', mg: 29, sert: 0, siang: 2, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 0 },
+        { nama: 'Meutia Ismanidar, S.Pd', jabatan: '1. Pembina OSPMMU Putri', status: 'Tetap', wali: '1SPA', ket: '', mg: 0, sert: 28, siang: 2, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 6 },
+        { nama: 'Mustiadi, M.A', jabatan: 'Wali Asrama Darussalam Atas', status: 'Tetap', wali: '3SPA', ket: 'Rangkap', mg: 0, sert: 26, siang: 2, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 2 },
+        { nama: 'Marhalim, M.Pd', jabatan: '1. Koordinator KBM Putra\n2. Operator Pengajaran Putra & Putri', status: 'Tetap', wali: '5C', ket: 'Rangkap', mg: 0, sert: 26, siang: 2, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 0 },
+        { nama: 'Safrizal, S.H.I', jabatan: '1. Koordinator KBM Putra\n2. Guru Tahfidz', status: 'Tetap', wali: '', ket: 'Rangkap', mg: 16, sert: 0, siang: 0, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 0 },
+        { nama: 'Juanda, M.Pd', jabatan: '1. Koordinator KBM Putra\n2. Pembina Jurnalistik Putra', status: 'Tetap', wali: '2B', ket: 'Rangkap', mg: 23, sert: 0, siang: 2, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 0 },
+        { nama: 'Restu Mulia, S.Hum., S.Pd.I., MA', jabatan: '1. Koordinator KBM Putri', status: 'Tetap', wali: '6E', ket: '', mg: 0, sert: 24, siang: 2, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 0 },
+        { nama: 'Amalia Izka, S.Pd.', jabatan: '1. Koordinator KBM Putri', status: 'Tetap', wali: '6D', ket: '', mg: 27, sert: 0, siang: 2, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 0 },
+        { nama: 'Aqila Zahra Nur Fatihah', jabatan: '1. Koordinator KBM Putri\n2. Pembina Bahasa Putri', status: 'Pengabdian Gontor', wali: '2E', ket: '', mg: 15, sert: 0, siang: 2, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 0 },
+        { nama: 'Danish Ara Fayyaza Zahra Setyawan', jabatan: '1. Koordinator KBM Putri\n2. Pembina Bahasa Putri', status: 'Pengabdian Gontor', wali: 'Plt. 1H', ket: 'Rangkap', mg: 14, sert: 0, siang: 2, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 0 },
+        { nama: 'Al Mazani, S.Sos', jabatan: '1. Koordinator KBM Putra\n2. Pengawas Dapur Putra', status: 'Tetap', wali: '', ket: 'Rangkap', mg: 24, sert: 0, siang: 0, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 4 },
+        { nama: 'Bambang Prayanto Eka Putra, S.Pd', jabatan: '1. Wali Asrama Istiqamah Ulya', status: 'Tetap', wali: '1D', ket: '', mg: 0, sert: 32, siang: 2, jamKet: '', izDinas: 6, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 10 },
+        { nama: 'Darwin, S.H.I', jabatan: '1. Pembina Pramuka Putra\n2. Pembina Baktram dan Ekstrakurikuler Putra', status: 'Tetap', wali: '5B', ket: 'Rangkap', mg: 0, sert: 26, siang: 2, jamKet: '', izDinas: 16, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 0 },
+        { nama: 'Risky Fadhilah', jabatan: '1. Pembina Pramuka Putri\n2. Guru Kitab Kuning', status: 'Pengabdian PMMU', wali: '', ket: 'Rangkap', mg: 18, sert: 0, siang: 0, jamKet: '', izDinas: 18, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 0 },
+        { nama: 'Sumiati, S.Sos', jabatan: '1. Perpustakaan Putri dan Inventaris Pesantren\n2. Penata Media Pengajaran', status: 'Tetap', wali: '', ket: 'Rangkap', mg: 0, sert: 36, siang: 0, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 4 },
+        { nama: 'Cut Noni Rosalia Indah, S.Pd', jabatan: '1. Pembina LAB IPA', status: 'Tetap', wali: '', ket: '', mg: 0, sert: 32, siang: 4, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 4 },
+        { nama: 'Ummiyati, S.Ag', jabatan: '1. Pembina Jurnalistik Putri\n2. Guru Tahfidz', status: 'Tetap', wali: '', ket: 'Rangkap', mg: 20, sert: 0, siang: 0, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 26 },
+        { nama: 'Liwaul Maqfirah', jabatan: '1. Pembina Baktram dan Ekstrakurikuler Putri\n2. Guru Kitab Kuning', status: 'Pengabdian PMMU', wali: '', ket: 'Rangkap', mg: 18, sert: 0, siang: 0, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 14, izTahfiz: 0, izTahsin: 0, pengganti: 7 },
+        { nama: 'Hasanuddin, S.Ag', jabatan: '1. Imam Masjid Nurul Jannah, Pembina SRI Putra & Sosial\n2. Guru Tahfidz', status: 'Tetap', wali: '', ket: 'Rangkap', mg: 12, sert: 0, siang: 0, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 41 },
+        { nama: 'Tgk. Zainal Abidin, M.Pd', jabatan: '1. Imam Masjid Alhasymiah, Pembina SRI Putri & Sosial', status: 'Tetap', wali: '3B', ket: '', mg: 0, sert: 27, siang: 2, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 0 },
+        { nama: 'Asri Firdausia, M.Ag', jabatan: '1. Pembina Ta\'mir Masjid Alhasyimiah, Pembina SRI Putri\n2. Guru Tilawah Putri', status: 'Tetap', wali: '1G', ket: 'Rangkap', mg: 26, sert: 0, siang: 2, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 19 },
+        { nama: 'Muhajir, S.H', jabatan: '1. Pembina Bahasa Putra\n2. Penanggungjawab Tahfidz dan Guru Tahfidz Putra', status: 'Tetap', wali: '', ket: 'Rangkap', mg: 36, sert: 0, siang: 0, jamKet: '', izDinas: 6, izTerlambat: 0, izSakit: 0, izAlpa: 12, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 4 },
+        { nama: 'Khairizad Akmal, S.Pd', jabatan: '1. Pembina Bahasa Putra\n2. Penanggungjawab Bahasa Putri', status: 'Tetap', wali: '1A', ket: 'Rangkap', mg: 31, sert: 0, siang: 4, jamKet: '', izDinas: 13, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 7, izTahfiz: 0, izTahsin: 0, pengganti: 11 },
+        { nama: 'Muhammad Latif', jabatan: '1. Pembina Bahasa Putra\n2. Wali Asrama Darussalam Sufla', status: 'Tetap', wali: '1B', ket: 'Rangkap', mg: 14, sert: 0, siang: 2, jamKet: '', izDinas: 8, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 12 },
+        { nama: 'Cut Qathrunnada, Lc', jabatan: '1. Pembina Bahasa Putri', status: 'Tetap', wali: '3D', ket: '', mg: 27, sert: 0, siang: 2, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 4, izTahfiz: 0, izTahsin: 0, pengganti: 8 },
+        { nama: 'Muhammad Irfan, S.Pd', jabatan: '1. Pembina Ta\'mir Masjid Nurul Jannah & Pembina SRI Putra\n2. Guru Tahfiz', status: 'Tetap', wali: '', ket: 'Rangkap', mg: 16, sert: 0, siang: 0, jamKet: '', izDinas: 6, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 2 },
+        { nama: 'Mulyadi, Lc., M.Pd', jabatan: '1. Wali Asrama Istiqamah Sufla', status: 'Tetap', wali: '3C', ket: '', mg: 0, sert: 39, siang: 2, jamKet: '', izDinas: 6, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 0 },
+        { nama: 'Nurillah Purnama Sari, S.Pd', jabatan: '1. Wali Asrama Madinah', status: 'Tetap', wali: '2H', ket: '', mg: 31, sert: 0, siang: 4, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 1 },
+        { nama: 'Siti Mahanum, MA', jabatan: '1. Wali Asrama Arafah', status: 'Tetap', wali: '5D', ket: '', mg: 0, sert: 32, siang: 2, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 2 },
+        { nama: 'Novia Athaira, S.Pd.', jabatan: '1. Wali Asrama Mina', status: 'Tetap', wali: '1E', ket: '', mg: 26, sert: 0, siang: 4, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 14 },
+        { nama: 'Mutia Ulfah, S.Pd', jabatan: '1. Wali Asrama Muzdalifah', status: 'Tetap', wali: '1SPB', ket: '', mg: 24, sert: 0, siang: 4, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 12 },
+        { nama: 'Devi Fitriani, S.Pd', jabatan: '1. Operator Pengasuhan Putri\n2. Wali Asrama Muntaha', status: 'Tetap', wali: '5F', ket: 'Rangkap', mg: 26, sert: 0, siang: 4, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 2 },
+        { nama: 'Nurhayati U, S.E.I', jabatan: '1. Wali Asrama Syahida', status: 'Tetap', wali: '3E', ket: '', mg: 0, sert: 23, siang: 4, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 2 },
+        { nama: 'Husnul Mau\'izhah Lathifah, S.Pd.', jabatan: '1. Wali Asrama Multazam\n2. Guru Tahfidz', status: 'Tetap', wali: '', ket: 'Rangkap', mg: 14, sert: 0, siang: 0, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 21 },
+        { nama: 'Khadijah, S.S., M.Pd', jabatan: '1. Wali Asrama Raudhah', status: 'Tetap', wali: '6F', ket: '', mg: 0, sert: 26, siang: 2, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 2, izTahfiz: 0, izTahsin: 0, pengganti: 0 },
+        { nama: 'Ida Wahyuni, S.Pd', jabatan: '1. Pembina Kebersihan, Penata Lingkungan dan Pertamanan Putri', status: 'Tetap', wali: '5E', ket: '', mg: 27, sert: 0, siang: 4, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 2, izTahfiz: 0, izTahsin: 0, pengganti: 6 },
+        { nama: 'Marwani, S.Pd.I', jabatan: '1. Pengawas Dapur Putri', status: 'Tetap', wali: '2G', ket: '', mg: 0, sert: 30, siang: 2, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 3, izTahfiz: 0, izTahsin: 0, pengganti: 13 },
+        { nama: 'Asmawati, S.Pd', jabatan: '1. Pembina Olahraga dan Kesehatan Putri', status: 'Tetap', wali: '4F', ket: '', mg: 34, sert: 0, siang: 6, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 2, izTahfiz: 0, izTahsin: 0, pengganti: 12 },
+        { nama: 'Hasballah, M.Pd', jabatan: '1. Pembina Silat Putra & Putri', status: 'Tetap', wali: '4A', ket: '', mg: 0, sert: 10, siang: 2, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 4, izTahfiz: 0, izTahsin: 0, pengganti: 0 },
+        { nama: 'Nur Maisyatul Kalima', jabatan: '1. Guru Kitab Tahfidz\n2. Pembina Takmir Masjid Alhasyimiah', status: 'Pengabdian PMMU', wali: '', ket: 'Rangkap', mg: 11, sert: 0, siang: 0, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 7, izTahfiz: 0, izTahsin: 0, pengganti: 4 },
+        { nama: 'Mumtazahnia Hasibuan', jabatan: '1. Guru Kitab Tahfidz\n2. Pembina Baktram dan Ekstrakurikuler Putri', status: 'Pengabdian PMMU', wali: '', ket: 'Rangkap', mg: 12, sert: 0, siang: 0, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 26 },
+        { nama: 'Islahul Mukmin', jabatan: '1. Guru Kitab Kuning', status: 'Guru Tugas Sidogiri', wali: '', ket: '', mg: 18, sert: 0, siang: 0, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 8 },
+        { nama: 'M. Fahmi Firmatulloh', jabatan: '1. Guru Kitab Kuning', status: 'Guru Tugas Sidogiri', wali: '', ket: '', mg: 12, sert: 0, siang: 0, jamKet: '', izDinas: 6, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 7, izTahfiz: 0, izTahsin: 0, pengganti: 16 },
+        { nama: 'Moch Mukhdor', jabatan: '1. Guru Kitab Kuning', status: 'Guru Tugas Sidogiri', wali: '', ket: '', mg: 12, sert: 0, siang: 0, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 14 },
+        { nama: 'Alaika Busro', jabatan: '1. Guru Kitab Kuning', status: 'Guru Tugas Sidogiri', wali: '', ket: '', mg: 16, sert: 0, siang: 0, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 2, izTahfiz: 0, izTahsin: 0, pengganti: 10 },
+        { nama: 'Rifaldi Adraka', jabatan: '1. Wali Baitul Hikmah\n2. Guru Kitab Kuning', status: 'Pengabdian PMMU', wali: '', ket: 'Rangkap', mg: 14, sert: 0, siang: 0, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 0 },
+        { nama: 'Asiilah Tahaanii', jabatan: '1. Guru Kitab Kuning\n2. Informasi dan Data Inventaris Pengajaran', status: 'Pengabdian PMMU', wali: '', ket: 'Rangkap', mg: 16, sert: 0, siang: 0, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 0 },
+        { nama: 'Muhammad Rizal, S.H.I', jabatan: '1. Waka Kurikulum MA Misbahul Ulum', status: 'Tetap', wali: '3A', ket: '', mg: 0, sert: 11, siang: 4, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 0 },
+        { nama: 'Dedi Arifin, M.Pd', jabatan: '1. Waka Kurikulum MTS Misbahul Ulum', status: 'Tetap', wali: '4B', ket: '', mg: 0, sert: 14, siang: 2, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 2, izTahfiz: 0, izTahsin: 0, pengganti: 0 },
+        { nama: 'Munawir', jabatan: 'Guru Kaligrafi Putra & Putri', status: 'T. Tetap', wali: '', ket: '', mg: 16, sert: 0, siang: 0, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 0 },
+        { nama: 'Rahmatul Fadilah, S.H.I., M.H.', jabatan: 'Guru Tahfiz', status: 'T. Tetap', wali: '', ket: '', mg: 0, sert: 0, siang: 0, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 0 },
+        { nama: 'Nurmaliah', jabatan: 'Guru Tahfiz', status: 'T. Tetap', wali: '', ket: '', mg: 0, sert: 0, siang: 0, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 0 },
+        { nama: 'Hasrizal Fuadi, S.H.I', jabatan: 'Guru Tahfiz', status: 'T. Tetap', wali: '', ket: '', mg: 0, sert: 0, siang: 0, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 0 },
+        { nama: 'Ruslan, S.H.I., M.Ag', jabatan: '1. Penata Media Pembelajaran & Perpustakaan Putra\n2. Pembina Pertamanan /Kebersihan dan Olahraga Putra', status: 'T. Tetap', wali: '2C', ket: 'Rangkap', mg: 0, sert: 22, siang: 4, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 14 },
+        { nama: 'Uswatur Ridho', jabatan: 'Pelatih Silat Putra', status: 'T. Tetap', wali: '', ket: '', mg: 0, sert: 0, siang: 0, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 0 },
+        { nama: 'Fahmi, M.Pd', jabatan: '', status: 'T. Tetap', wali: '2A', ket: '', mg: 0, sert: 29, siang: 2, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 1, izTahfiz: 0, izTahsin: 0, pengganti: 4 },
+        { nama: 'Islahuddin, S.H.I', jabatan: '', status: 'T. Tetap', wali: '2D', ket: '', mg: 23, sert: 0, siang: 4, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 0 },
+        { nama: 'Khairidhayani, S.Hum', jabatan: '', status: 'T. Tetap', wali: '1H', ket: '', mg: 24, sert: 0, siang: 2, jamKet: 'CUTI', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 14, izTahfiz: 0, izTahsin: 0, pengganti: 0 },
+        { nama: 'Mukarramah, S.E.I., M.Pd.', jabatan: '', status: 'T. Tetap', wali: '1F', ket: '', mg: 28, sert: 0, siang: 4, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 2 },
+        { nama: 'Munadia Fonna, S.Pd', jabatan: '', status: 'T. Tetap', wali: '2F', ket: '', mg: 23, sert: 0, siang: 2, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 6, izTahfiz: 0, izTahsin: 0, pengganti: 4 },
+        { nama: 'Munawar', jabatan: '', status: 'T. Tetap', wali: '4C', ket: '', mg: 23, sert: 0, siang: 2, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 0 },
+        { nama: 'Mus\'adah, S.H.I', jabatan: '', status: 'T. Tetap', wali: '3F', ket: '', mg: 0, sert: 23, siang: 4, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 0 },
+        { nama: 'Sri Wahyuni, S.H.I', jabatan: '', status: 'T. Tetap', wali: '4D', ket: '', mg: 10, sert: 0, siang: 2, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 2, izTahfiz: 0, izTahsin: 0, pengganti: 0 },
+        { nama: 'Zainuddin Amir, S.Ag', jabatan: '', status: 'T. Tetap', wali: '5A', ket: '', mg: 26, sert: 0, siang: 2, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 0 },
+        { nama: 'Al Munadia, M.Ed', jabatan: '', status: 'T. Tetap', wali: '', ket: '', mg: 0, sert: 34, siang: 0, jamKet: 'CUTI', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 0 },
+        { nama: 'Almunadia, S.Pd.I', jabatan: '', status: 'T. Tetap', wali: '3SPB', ket: '', mg: 26, sert: 0, siang: 2, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 8, izTahfiz: 0, izTahsin: 0, pengganti: 2 },
+        { nama: 'Andriani, S.Pd., M.Pd', jabatan: '', status: 'T. Tetap', wali: '', ket: '', mg: 24, sert: 0, siang: 2, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 6, izTahfiz: 0, izTahsin: 0, pengganti: 0 },
+        { nama: 'Anidar, S.Pd', jabatan: '', status: 'T. Tetap', wali: '', ket: '', mg: 0, sert: 28, siang: 2, jamKet: '', izDinas: 4, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 0 },
+        { nama: 'Asfihani, S.T', jabatan: '', status: 'T. Tetap', wali: '', ket: '', mg: 30, sert: 0, siang: 0, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 0 },
+        { nama: 'Charina Edriaty, S.Pd', jabatan: '', status: 'T. Tetap', wali: '', ket: '', mg: 30, sert: 0, siang: 2, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 2, izTahfiz: 0, izTahsin: 0, pengganti: 4 },
+        { nama: 'Cut Herni Agustina, S.Pd.I', jabatan: '', status: 'T. Tetap', wali: '', ket: '', mg: 0, sert: 20, siang: 0, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 4 },
+        { nama: 'Dara Mutia, S.Pd', jabatan: '', status: 'T. Tetap', wali: '', ket: '', mg: 0, sert: 32, siang: 2, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 2, izTahfiz: 0, izTahsin: 0, pengganti: 12 },
+        { nama: 'Depita Saputri, S.Pd.I', jabatan: '', status: 'T. Tetap', wali: '', ket: '', mg: 0, sert: 26, siang: 2, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 0 },
+        { nama: 'H. Musrizal, MA', jabatan: '', status: 'T. Tetap', wali: '', ket: '', mg: 28, sert: 0, siang: 4, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 0 },
+        { nama: 'Husnalita, S.Pd', jabatan: '', status: 'T. Tetap', wali: '', ket: '', mg: 32, sert: 0, siang: 2, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 0 },
+        { nama: 'Intan Laily Fazra, S.Pd', jabatan: '', status: 'T. Tetap', wali: '', ket: '', mg: 30, sert: 0, siang: 2, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 26, izTahfiz: 0, izTahsin: 0, pengganti: 0 },
+        { nama: 'Iral Nirwana Sari, S.Pd', jabatan: '', status: 'T. Tetap', wali: '', ket: '', mg: 24, sert: 0, siang: 0, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 4, izTahfiz: 0, izTahsin: 0, pengganti: 0 },
+        { nama: 'Ismaturrahmi, S.Sosio', jabatan: '', status: 'T. Tetap', wali: '', ket: '', mg: 23, sert: 0, siang: 0, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 11, izTahfiz: 0, izTahsin: 0, pengganti: 0 },
+        { nama: 'Mauliana, S.Pd', jabatan: '', status: 'T. Tetap', wali: '4E', ket: '', mg: 27, sert: 0, siang: 4, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 16 },
+        { nama: 'Mira Khairani, M.Pd', jabatan: '', status: 'T. Tetap', wali: '', ket: '', mg: 24, sert: 0, siang: 0, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 8, izTahfiz: 0, izTahsin: 0, pengganti: 0 },
+        { nama: 'Nardha, S.Pd', jabatan: '', status: 'T. Tetap', wali: '', ket: '', mg: 0, sert: 32, siang: 2, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 0 },
+        { nama: 'Natasya Zariani, S.Pd', jabatan: '', status: 'T. Tetap', wali: '', ket: '', mg: 30, sert: 0, siang: 0, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 0 },
+        { nama: 'Nur Anissa, S.Pd', jabatan: '', status: 'T. Tetap', wali: '', ket: '', mg: 8, sert: 0, siang: 0, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 0 },
+        { nama: 'Nurhayati M, S.H.I', jabatan: '', status: 'T. Tetap', wali: '', ket: '', mg: 0, sert: 24, siang: 0, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 0 },
+        { nama: 'Raudhatul Jannah, S.Mat', jabatan: '', status: 'T. Tetap', wali: '', ket: '', mg: 24, sert: 0, siang: 2, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 0 },
+        { nama: 'Ridha Umami, S.T', jabatan: '', status: 'T. Tetap', wali: '', ket: '', mg: 0, sert: 28, siang: 2, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 0 },
+        { nama: 'Salmiyati, S.Pd.I', jabatan: '', status: 'T. Tetap', wali: '', ket: '', mg: 0, sert: 30, siang: 6, jamKet: '', izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 0 },
+      ].map(t => ({ id: uid('g'), izinKet: '', kk: 0, ekskul: 0, tahsin: 0, ...t }));
+
+      const teachersWithTahsin = applyDefaultTahsinToTeachers(teachers);
+
+      return {
+        tarif: { kk: 25000, ekskul: 25000, tahsin: 12500 },
+        assets: { ttdDirektur: '', ttdWadir: '', stempel: '' },
+        surat: {
+          nomor: 'MU.02.A.04.11.2026',
+          lampiran: '1 Bundel',
+          perihal: 'Permohonan Pencairan Gaji/Honor',
+          tapel: '2026 - 2027',
+          bulan: 'November 2026',
+          kepada: 'Ketua Yayasan Misbahul Ulum Paloh\nC.q. Bendahara YMU',
+          tanggal: 'Paloh, 30 November 2026',
+          isi1: 'Sehubungan dengan telah masuknya waktu pembayaran gaji/honor guru dan tenaga kependidikan Pesantren Modern Misbahul Ulum (PMMU), dengan ini kami memohon kepada Ketua Yayasan Misbahul Ulum Paloh kiranya dapat berkenan memproses dan mencairkan gaji/honor guru dan tenaga kependidikan PMMU untuk Bulan November 2026.',
+          isi2: 'Pencairan gaji/honor tersebut sangat diperlukan untuk memenuhi hak dan kebutuhan para guru serta tenaga kependidikan yang telah melaksanakan tugas dan tanggung jawabnya dalam mendukung kelancaran kegiatan pendidikan dan operasional Pesantren Modern Misbahul Ulum.',
+          isi3: 'Demikian surat permohonan ini kami sampaikan. Besar harapan kami agar permohonan pencairan gaji/honor ini dapat diproses dan direalisasikan sebagaimana mestinya. Atas perhatian dan kebijaksanaan Bapak, kami ucapkan terima kasih.',
+          direktur: 'Ust. Martunis, S.Pd., Gr., M.Hum., M.Pd.',
+          wadir: 'Rizkie Maulana, S.Pd.'
+        },
+        teachers: teachersWithTahsin,
+        dinasLogs: [
+          { id: uid('d'), tgl: '2026-11-04', nama: 'Anidar, S.Pd', ket: 'Penguatan MoU Fakultas Syariah UIN Nahrasiyah dengan MAS Misbah', sesi: 'Belajar Pagi', jp: 4 },
+          { id: uid('d'), tgl: '2026-11-09', nama: 'Bambang Prayanto Eka Putra, S.Pd', ket: 'Mendampingi anak-anak Sanggar Zikir Maulid di Bayu', sesi: 'Belajar Pagi', jp: 6 },
+          { id: uid('d'), tgl: '2026-11-09', nama: 'Muhammad Irfan, S.Pd', ket: 'Mendampingi anggota Sanggar Zikir Maulid di Bayu', sesi: 'Belajar Pagi', jp: 6 },
+          { id: uid('d'), tgl: '2026-11-09', nama: 'Zikri, S.Pd', ket: 'Mendampingi anak-anak Sanggar Raudhatul Ibadah Zikir di Bayu', sesi: 'Belajar Pagi', jp: 6 },
+          { id: uid('d'), tgl: '2026-11-10', nama: 'Darwin, S.H.I', ket: 'Mendampingi santri/ah mengikuti lomba di UIN Sultanah Nahrasiyah Lhokseumawe', sesi: 'Belajar Pagi', jp: 4 },
+          { id: uid('d'), tgl: '2026-11-10', nama: 'Muhajir, S.H', ket: 'Mendampingi santri/ah mengikuti lomba di UIN Sultanah Nahrasiyah Lhokseumawe', sesi: 'Belajar Pagi', jp: 6 },
+          { id: uid('d'), tgl: '2026-11-09', nama: 'Khairizad Akmal, S.Pd', ket: 'Mendampingi santri/ah mengikuti Lomba Debat Bahasa Inggris di UINSUNA', sesi: 'Belajar Pagi', jp: 7 },
+          { id: uid('d'), tgl: '2026-11-10', nama: 'M. Fahmi Firmatulloh', ket: 'Mendampingi peserta lomba MQK di UINSUNA', sesi: 'Belajar Pagi', jp: 6 },
+          { id: uid('d'), tgl: '2026-11-11', nama: 'Darwin, S.H.I', ket: 'Mendampingi santri lomba di UIN Sultanah Nahrasiyah Lhokseumawe', sesi: 'Belajar Pagi', jp: 6 },
+          { id: uid('d'), tgl: '2026-11-11', nama: 'Muhajir, S.H', ket: 'Mendampingi santri/ah mengikuti lomba di UIN Sultanah Nahrasiyah Lhokseumawe', sesi: 'Belajar Pagi', jp: 6 },
+          { id: uid('d'), tgl: '2026-11-11', nama: 'Khairizad Akmal, S.Pd', ket: 'Mendampingi santri/ah ikut lomba Debat Bahasa Inggris di UIN SUNA', sesi: 'Belajar Pagi', jp: 6 },
+          { id: uid('d'), tgl: '2026-11-12', nama: 'Darwin, S.H.I', ket: 'Mendampingi peserta KEMSI dari tanggal 12 s.d 16 di Museum Samudera Pasai Geudong', sesi: 'Belajar Pagi', jp: 6 },
+          { id: uid('d'), tgl: '2026-11-14', nama: 'Risky Fadhilah', ket: 'Mendampingi peserta KEMSI 2026 di Museum Samudera Pasai', sesi: 'Belajar Pagi', jp: 8 },
+          { id: uid('d'), tgl: '2026-11-15', nama: 'Risky Fadhilah', ket: 'Mendampingi peserta KEMSI 2026 di Museum Samudera Pasai', sesi: 'Belajar Pagi', jp: 8 },
+          { id: uid('d'), tgl: '2026-11-16', nama: 'Risky Fadhilah', ket: 'Mendampingi peserta KEMSI 2026 di Museum Samudera Pasai', sesi: 'Belajar Pagi', jp: 2 }
+        ]
+      };
+    }
+
+    // ================= STATE MANAGEMENT =================
+    let state = loadState();
+    let currentTab = 'dashboard';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (!parsed.tarif) parsed.tarif = { kk: 25000, ekskul: 25000, tahsin: 12500 };
+          // Pastikan field kk, ekskul, tahsin ada untuk kompatibilitas state lama
+          if (Array.isArray(parsed.teachers) && parsed.teachers.length > 0 && parsed.teachers[0].kk === undefined) {
+            parsed.teachers = applyDefaultTahsinToTeachers(parsed.teachers);
+          }
+          return parsed;
+        }
+      } catch (e) { console.error(e); }
+      const def = getDefaultState();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(def));
+      return def;
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('Gagal menyimpan ke LocalStorage', 'error');
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // ================= UI HELPERS =================
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const colors = type === 'error'
+        ? 'bg-rose-600 text-white'
+        : 'bg-emerald-900 text-white border border-gold-500/40';
+      const el = document.createElement('div');
+      el.className = `toast-enter px-4 py-3 rounded-xl shadow-lg text-sm font-semibold flex items-center gap-2 ${colors}`;
+      el.innerHTML = `<i data-lucide="${type === 'error' ? 'x-circle' : 'check-circle-2'}" class="w-4 h-4 text-gold-400"></i><span>${escapeHtml(msg)}</span>`;
+      container.appendChild(el);
+      lucide.createIcons();
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 250); }, 2800);
+    }
+
+    let confirmCallback = null;
+    function openConfirm(title, message, onOk) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      confirmCallback = onOk;
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+    document.getElementById('confirm-cancel').onclick = () => {
+      document.getElementById('confirm-modal').classList.add('hidden');
+      confirmCallback = null;
+    };
+    document.getElementById('confirm-ok').onclick = () => {
+      document.getElementById('confirm-modal').classList.add('hidden');
+      if (confirmCallback) confirmCallback();
+      confirmCallback = null;
+    };
+
+    function toggleSidebar(show) {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('sidebar-backdrop');
+      if (show) { sb.classList.remove('-translate-x-full'); bd.classList.remove('hidden'); }
+      else { sb.classList.add('-translate-x-full'); bd.classList.add('hidden'); }
+    }
+
+    function togglePrintMenu() {
+      document.getElementById('print-menu').classList.toggle('hidden');
+    }
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#print-menu') && !e.target.closest('button[onclick="togglePrintMenu()"]')) {
+        document.getElementById('print-menu').classList.add('hidden');
+      }
+    });
+
+    const tabTitles = {
+      dashboard: 'Dashboard Ringkasan',
+      surat: 'Surat Permohonan',
+      struktur: 'Struktur Majelis Guru',
+      jam: 'Rekap Jam Mengajar',
+      tahsin: 'Amprah Tahsin, Ekskul & KT',
+      izin: 'Rekap Izin & Pengganti',
+      dinas: 'Keterangan Izin Dinas'
+    };
+
+    function switchTab(tab) {
+      if (currentUserRole === 'operator' && !OPERATOR_ALLOWED_TABS.includes(tab)) {
+        showToast('Akses dibatasi. Operator hanya dapat mengakses Tahsin/KT/Ekskul & Izin.', 'error');
+        return;
+      }
+      currentTab = tab;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('tab-' + tab).classList.remove('hidden');
+      document.getElementById('page-title').textContent = tabTitles[tab] || 'Dashboard';
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tab) {
+          btn.className = 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition bg-emerald-800 text-white shadow-sm border border-gold-500/40';
+        } else {
+          btn.className = 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition text-emerald-200 hover:bg-emerald-900/70 hover:text-white';
+        }
+      });
+
+      toggleSidebar(false);
+      renderAll();
+    }
+
+    function updatePeriod(val) {
+      state.surat.bulan = val.trim() || 'November 2026';
+      saveState();
+      renderAll();
+      showToast('Periode aktif diperbarui');
+    }
+
+    // ================= CALCULATIONS =================
+    function getTotals() {
+      let mg = 0, sert = 0, siang = 0;
+      let kk = 0, ekskul = 0, tahsin = 0;
+      let dinas = 0, terlambat = 0, sakit = 0, alpa = 0, izin = 0, tahfiz = 0, tahsinIz = 0, pengganti = 0;
+      const statusCounts = {
+        'Tetap': 0,
+        'T. Tetap': 0,
+        'Pengabdian PMMU': 0,
+        'Pengabdian Gontor': 0,
+        'Guru Tugas Sidogiri': 0
+      };
+      state.teachers.forEach(t => {
+        mg += Number(t.mg) || 0;
+        sert += Number(t.sert) || 0;
+        siang += Number(t.siang) || 0;
+        kk += Number(t.kk) || 0;
+        ekskul += Number(t.ekskul) || 0;
+        tahsin += Number(t.tahsin) || 0;
+        dinas += Number(t.izDinas) || 0;
+        terlambat += Number(t.izTerlambat) || 0;
+        sakit += Number(t.izSakit) || 0;
+        alpa += Number(t.izAlpa) || 0;
+        izin += Number(t.izIzin) || 0;
+        tahfiz += Number(t.izTahfiz) || 0;
+        tahsinIz += Number(t.izTahsin) || 0;
+        pengganti += Number(t.pengganti) || 0;
+        if (statusCounts[t.status] !== undefined) statusCounts[t.status]++;
+      });
+      const tarif = state.tarif || { kk: 25000, ekskul: 25000, tahsin: 12500 };
+      const bayarKK = kk * tarif.kk;
+      const bayarEkskul = ekskul * tarif.ekskul;
+      const bayarTahsin = tahsin * tarif.tahsin;
+      const dinasLogJP = state.dinasLogs.reduce((s, d) => s + (Number(d.jp) || 0), 0);
+      return {
+        totalGuru: state.teachers.length,
+        mg, sert, siang, grandJP: mg + sert + siang,
+        kk, ekskul, tahsin,
+        bayarKK, bayarEkskul, bayarTahsin,
+        totalBayarAll: bayarKK + bayarEkskul + bayarTahsin,
+        dinas, terlambat, sakit, alpa, izin, tahfiz, tahsinIz, pengganti,
+        sakitAlpa: sakit + alpa,
+        statusCounts,
+        dinasLogJP
+      };
+    }
+
+    // ================= RENDER DASHBOARD =================
+    function renderDashboard() {
+      const t = getTotals();
+      document.getElementById('sidebar-period').textContent = state.surat.bulan;
+      document.getElementById('quick-bulan').value = state.surat.bulan;
+
+      const kpis = [
+        { label: 'Total Guru', val: t.totalGuru, sub: 'Majelis Guru Aktif', icon: 'users', color: 'emerald' },
+        { label: 'Total Jam Mengajar', val: t.grandJP.toLocaleString('id-ID') + ' JP', sub: `PMMU: ${t.mg} | SERT: ${t.sert} | Siang: ${t.siang}`, icon: 'sigma', color: 'emerald-dark' },
+        { label: 'Total Bayar Tahsin, Ekskul & KT', val: formatRupiah(t.totalBayarAll), sub: `KK: ${t.kk} | Eks: ${t.ekskul} | Ths: ${t.tahsin}`, icon: 'banknote', color: 'amber' },
+        { label: 'Total Pengganti', val: t.pengganti.toLocaleString('id-ID'), sub: `Dinas: ${t.dinas} | Izin: ${t.izin}`, icon: 'repeat', color: 'teal' },
+        { label: 'MG PMMU', val: t.mg.toLocaleString('id-ID'), sub: 'Jam Reguler PMMU', icon: 'book-open', color: 'emerald' },
+        { label: 'SERT / INP / PNS', val: t.sert.toLocaleString('id-ID'), sub: 'Sertifikasi/Inpassing', icon: 'award', color: 'teal' },
+        { label: 'Belajar Siang', val: t.siang.toLocaleString('id-ID'), sub: 'Jam Tambahan Siang', icon: 'sun', color: 'amber' },
+        { label: 'Total Izin / Dinas', val: `${t.izin} / ${t.dinas}`, sub: `Log Tugas Dinas: ${t.dinasLogJP} JP`, icon: 'calendar-x-2', color: 'rose' }
+      ];
+
+      document.getElementById('kpi-grid').innerHTML = kpis.map(k => {
+        const isDark = k.color === 'emerald-dark';
+        const cardCls = isDark
+          ? 'bg-emerald-900 text-white border-emerald-800'
+          : 'bg-white text-slate-900 border-slate-200';
+        const subCls = isDark ? 'text-emerald-200' : 'text-slate-500';
+        const iconWrap = isDark
+          ? 'bg-gold-500/20 text-gold-400'
+          : k.color === 'rose' ? 'bg-rose-50 text-rose-600'
+          : k.color === 'blue' ? 'bg-sky-50 text-sky-600'
+          : k.color === 'amber' ? 'bg-amber-50 text-amber-600'
+          : 'bg-emerald-50 text-emerald-700';
+        return `
+          <div class="rounded-2xl border p-4 shadow-sm hover:shadow-md transition ${cardCls}">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-semibold ${subCls}">${k.label}</span>
+              <div class="w-8 h-8 rounded-xl flex items-center justify-center ${iconWrap}">
+                <i data-lucide="${k.icon}" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <div class="text-2xl font-extrabold tracking-tight">${k.val}</div>
+            <div class="text-[11px] mt-1 ${subCls}">${k.sub}</div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('status-summary-grid').innerHTML = Object.entries(t.statusCounts).map(([label, count]) => `
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
+          <div>
+            <div class="text-xs font-semibold text-slate-600">${label}</div>
+            <div class="text-xl font-extrabold text-emerald-900 mt-0.5">${count} <span class="text-xs font-medium text-slate-500">guru</span></div>
+          </div>
+          <div class="w-2 h-8 rounded-full bg-emerald-700/80"></div>
+        </div>
+      `).join('');
+
+      const cutiTeachers = state.teachers.filter(x => (x.jamKet || '').toUpperCase().includes('CUTI') || (x.ket || '').toUpperCase().includes('CUTI'));
+      document.getElementById('cuti-list').innerHTML = cutiTeachers.length === 0
+        ? `<span class="text-xs text-slate-400">Tidak ada guru berstatus CUTI bulan ini.</span>`
+        : cutiTeachers.map(x => `<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-xs font-semibold"><i data-lucide="calendar-off" class="w-3.5 h-3.5"></i>${escapeHtml(x.nama)}</span>`).join('');
+    }
+
+    // ================= RENDER SURAT =================
+    function loadSuratForm() {
+      const s = state.surat;
+      document.getElementById('s-nomor').value = s.nomor;
+      document.getElementById('s-lampiran').value = s.lampiran;
+      document.getElementById('s-perihal').value = s.perihal;
+      document.getElementById('s-tapel').value = s.tapel;
+      document.getElementById('s-bulan').value = s.bulan;
+      document.getElementById('s-kepada').value = s.kepada;
+      document.getElementById('s-tanggal').value = s.tanggal;
+      document.getElementById('s-isi1').value = s.isi1;
+      document.getElementById('s-isi2').value = s.isi2;
+      document.getElementById('s-isi3').value = s.isi3;
+      document.getElementById('s-direktur').value = s.direktur;
+      document.getElementById('s-wadir').value = s.wadir;
+    }
+
+    function updateSurat() {
+      state.surat = {
+        nomor: document.getElementById('s-nomor').value,
+        lampiran: document.getElementById('s-lampiran').value,
+        perihal: document.getElementById('s-perihal').value,
+        tapel: document.getElementById('s-tapel').value,
+        bulan: document.getElementById('s-bulan').value,
+        kepada: document.getElementById('s-kepada').value,
+        tanggal: document.getElementById('s-tanggal').value,
+        isi1: document.getElementById('s-isi1').value,
+        isi2: document.getElementById('s-isi2').value,
+        isi3: document.getElementById('s-isi3').value,
+        direktur: document.getElementById('s-direktur').value,
+        wadir: document.getElementById('s-wadir').value
+      };
+      saveState();
+      renderSuratPreview();
+      document.getElementById('sidebar-period').textContent = state.surat.bulan;
+    }
+
+    function buildKopHTML(subTitle = '') {
+      return `
+        <div class="text-center pb-3 mb-4 kop-double-border">
+          <div class="font-arabic text-2xl font-bold text-slate-900 leading-none mb-1">معهد مصباح العلوم الحديث</div>
+          <div class="font-extrabold text-sm sm:text-base tracking-wide uppercase text-slate-900">MODERN ISLAMIC BOARDING SCHOOL MISBAHUL ULUM</div>
+          <div class="font-bold text-xs sm:text-sm tracking-widest uppercase text-emerald-900">EDUCATION DEPARTMENT</div>
+          <div class="text-[11px] text-slate-600 mt-0.5">Jln. Tgk. Chik Di Paloh Sp. IV Paloh Kec. Muara Satu Kota Lhokseumawe Provinsi Aceh</div>
+          <div class="text-xs font-semibold text-slate-800 mt-0.5">Tahun Pelajaran ${escapeHtml(state.surat.tapel)}</div>
+          ${subTitle ? `<div class="mt-2 font-bold text-sm uppercase underline tracking-wide text-slate-900">${escapeHtml(subTitle)}</div>` : ''}
+        </div>
+      `;
+    }
+
+    function buildSignatureHTML() {
+      const a = state.assets || {};
+      return `
+        <div class="grid grid-cols-2 gap-8 mt-10 text-xs sm:text-sm print-avoid-break">
+          <div class="text-center relative">
+            <div>Mengetahui,</div>
+            <div class="font-semibold">Direktur Pesantren</div>
+            <div class="h-20 flex items-center justify-center relative">
+              ${a.ttdDirektur ? `<img src="${a.ttdDirektur}" alt="TTD Direktur" class="max-h-16 object-contain" />` : ''}
+            </div>
+            <div class="font-bold underline">${escapeHtml(state.surat.direktur)}</div>
+          </div>
+          <div class="text-center relative">
+            <div>${escapeHtml(state.surat.tanggal)}</div>
+            <div class="font-semibold">Wadir Bid. Pengajaran</div>
+            <div class="h-20 flex items-center justify-center relative">
+              ${a.stempel ? `<img src="${a.stempel}" alt="Stempel" class="max-h-20 object-contain opacity-80 absolute left-1/2 -translate-x-24 -top-2 pointer-events-none" />` : ''}
+              ${a.ttdWadir ? `<img src="${a.ttdWadir}" alt="TTD Wadir" class="max-h-16 object-contain relative z-10" />` : ''}
+            </div>
+            <div class="font-bold underline">${escapeHtml(state.surat.wadir)}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function uploadAsset(event, key) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        if (!state.assets) state.assets = {};
+        state.assets[key] = e.target.result;
+        saveState();
+        renderSuratPreview();
+        showToast('Gambar berhasil diunggah');
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function clearSignatureAssets() {
+      state.assets = { ttdDirektur: '', ttdWadir: '', stempel: '' };
+      saveState();
+      renderSuratPreview();
+      showToast('Gambar TTD & Stempel dihapus');
+    }
+
+    function buildSuratBodyHTML() {
+      const s = state.surat;
+      return `
+        ${buildKopHTML('SURAT PERMOHONAN PENCAIRAN GAJI/HONOR GURU DAN TENAGA KEPENDIDIKAN')}
+        <div class="text-xs sm:text-sm space-y-4 leading-relaxed text-slate-900">
+          <table class="text-xs sm:text-sm">
+            <tr><td class="w-24 py-0.5">Nomor</td><td class="px-2">:</td><td class="font-semibold">${escapeHtml(s.nomor)}</td></tr>
+            <tr><td class="py-0.5">Lampiran</td><td class="px-2">:</td><td>${escapeHtml(s.lampiran)}</td></tr>
+            <tr><td class="py-0.5">Perihal</td><td class="px-2">:</td><td class="font-semibold">${escapeHtml(s.perihal)}</td></tr>
+          </table>
+
+          <div class="pt-2">
+            <div>Kepada Yth.</div>
+            <div class="font-semibold whitespace-pre-line">${escapeHtml(s.kepada)}</div>
+            <div>di - Tempat</div>
+          </div>
+
+          <div class="pt-2 italic font-semibold">Assalamu'alaikum Warahmatullahi Wabarakatuh.</div>
+          <div>Dengan hormat,</div>
+          <p class="text-justify indent-8">${escapeHtml(s.isi1)}</p>
+          <p class="text-justify indent-8">${escapeHtml(s.isi2)}</p>
+          <p class="text-justify indent-8">${escapeHtml(s.isi3)}</p>
+          <div class="italic font-semibold">Wassalamu'alaikum Warahmatullahi Wabarakatuh.</div>
+        </div>
+        ${buildSignatureHTML()}
+      `;
+    }
+
+    function renderSuratPreview() {
+      document.getElementById('surat-preview').innerHTML = buildSuratBodyHTML();
+    }
+
+    // ================= RENDER STRUKTUR GURU =================
+    function renderStruktur() {
+      const q = (document.getElementById('struktur-search')?.value || '').toLowerCase();
+      const filterStatus = document.getElementById('struktur-filter')?.value || '';
+      const filtered = state.teachers.filter(t => {
+        const matchQ = !q || t.nama.toLowerCase().includes(q) || (t.jabatan || '').toLowerCase().includes(q) || (t.wali || '').toLowerCase().includes(q);
+        const matchS = !filterStatus || t.status === filterStatus;
+        return matchQ && matchS;
+      });
+
+      const statusBadge = (st) => {
+        if (st === 'Tetap') return 'bg-emerald-100 text-emerald-800';
+        if (st === 'T. Tetap') return 'bg-slate-100 text-slate-700';
+        if (st === 'Pengabdian Gontor') return 'bg-amber-100 text-amber-800';
+        if (st === 'Guru Tugas Sidogiri') return 'bg-sky-100 text-sky-800';
+        return 'bg-purple-100 text-purple-800';
+      };
+
+      document.getElementById('struktur-tbody').innerHTML = filtered.length === 0
+        ? `<tr><td colspan="7" class="py-10 text-center text-slate-400">Tidak ada data guru yang cocok.</td></tr>`
+        : filtered.map((t, i) => `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-2.5 px-3 text-center font-semibold text-slate-500">${i + 1}</td>
+            <td class="py-2.5 px-4 font-semibold text-slate-900">${escapeHtml(t.nama)}</td>
+            <td class="py-2.5 px-4 text-slate-600 whitespace-pre-line text-xs leading-relaxed">${escapeHtml(t.jabatan || '-')}</td>
+            <td class="py-2.5 px-3"><span class="px-2.5 py-1 rounded-full text-xs font-semibold ${statusBadge(t.status)}">${escapeHtml(t.status)}</span></td>
+            <td class="py-2.5 px-3 text-center font-medium text-slate-700">${escapeHtml(t.wali || '-')}</td>
+            <td class="py-2.5 px-3 text-center">${t.ket ? `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-xs font-semibold">${escapeHtml(t.ket)}</span>` : '-'}</td>
+            <td class="py-2.5 px-3 text-center">
+              <div class="flex items-center justify-center gap-1">
+                <button onclick="openGuruModal('${t.id}')" title="Edit" class="p-1.5 rounded-lg text-emerald-700 hover:bg-emerald-50"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                <button onclick="deleteGuru('${t.id}')" title="Hapus" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+              </div>
+            </td>
+          </tr>
+        `).join('');
+
+      // Update datalist for Izin Dinas modal
+      document.getElementById('guru-datalist').innerHTML = state.teachers.map(t => `<option value="${escapeHtml(t.nama)}"></option>`).join('');
+    }
+
+    function openGuruModal(id = null) {
+      document.getElementById('guru-id').value = id || '';
+      if (id) {
+        const g = state.teachers.find(x => x.id === id);
+        if (!g) return;
+        document.getElementById('guru-modal-title').textContent = 'Edit Data Guru';
+        document.getElementById('guru-nama').value = g.nama;
+        document.getElementById('guru-jabatan').value = g.jabatan || '';
+        document.getElementById('guru-status').value = g.status || 'Tetap';
+        document.getElementById('guru-wali').value = g.wali || '';
+        document.getElementById('guru-ket').value = g.ket || '';
+      } else {
+        document.getElementById('guru-modal-title').textContent = 'Tambah Guru Baru';
+        document.getElementById('guru-form').reset();
+      }
+      document.getElementById('guru-modal').classList.remove('hidden');
+    }
+
+    function closeGuruModal() {
+      document.getElementById('guru-modal').classList.add('hidden');
+    }
+
+    function saveGuruForm(e) {
+      e.preventDefault();
+      const id = document.getElementById('guru-id').value;
+      const payload = {
+        nama: document.getElementById('guru-nama').value.trim(),
+        jabatan: document.getElementById('guru-jabatan').value.trim(),
+        status: document.getElementById('guru-status').value,
+        wali: document.getElementById('guru-wali').value.trim(),
+        ket: document.getElementById('guru-ket').value
+      };
+      if (id) {
+        const idx = state.teachers.findIndex(x => x.id === id);
+        if (idx > -1) state.teachers[idx] = { ...state.teachers[idx], ...payload };
+        showToast('Data guru berhasil diperbarui');
+      } else {
+        state.teachers.push({
+          id: uid('g'),
+          ...payload,
+          mg: 0, sert: 0, siang: 0, jamKet: '',
+          kk: 0, ekskul: 0, tahsin: 0,
+          izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 0, izinKet: ''
+        });
+        showToast('Guru baru ditambahkan & disinkronkan ke semua tabel');
+      }
+      saveState();
+      closeGuruModal();
+      renderAll();
+    }
+    // ================= RENDER TAHSIN, EKSKUL & KT (BARU) =================
+    function updateTarif(key, val) {
+      if (!state.tarif) state.tarif = { kk: 25000, ekskul: 25000, tahsin: 12500 };
+      state.tarif[key] = Math.max(0, Number(val) || 0);
+      saveState();
+      renderTahsin();
+      renderDashboard();
+      showToast('Tarif honor diperbarui & seluruh total dihitung ulang');
+    }
+
+    function updateTahsinField(id, field, val) {
+      const t = state.teachers.find(x => x.id === id);
+      if (!t) return;
+      t[field] = Math.max(0, Number(val) || 0);
+      saveState();
+      renderTahsin();
+      renderDashboard();
+    }
+
+    function resetTahsinToDefault() {
+      openConfirm(
+        'Reset Data Tahsin, Ekskul & KT?',
+        'Jumlah masuk K. Kuning, Ekskul, Tahsin dan tarif akan dikembalikan ke data asli PDF November 2026.',
+        () => {
+          state.tarif = { kk: 25000, ekskul: 25000, tahsin: 12500 };
+          state.teachers = applyDefaultTahsinToTeachers(state.teachers);
+          saveState();
+          renderAll();
+          showToast('Data Tahsin, Ekskul & KT direset ke PDF November 2026');
+        }
+      );
+    }
+
+    function renderTahsin() {
+      const tbody = document.getElementById('tahsin-tbody');
+      if (!tbody) return;
+      const tarif = state.tarif || { kk: 25000, ekskul: 25000, tahsin: 12500 };
+      document.getElementById('tarif-kk').value = tarif.kk;
+      document.getElementById('tarif-ekskul').value = tarif.ekskul;
+      document.getElementById('tarif-tahsin').value = tarif.tahsin;
+
+      const q = (document.getElementById('tahsin-search')?.value || '').toLowerCase();
+      const filtered = state.teachers.filter(t => !q || t.nama.toLowerCase().includes(q));
+
+      tbody.innerHTML = filtered.length === 0
+        ? `<tr><td colspan="14" class="py-10 text-center text-slate-400">Tidak ada data guru yang cocok.</td></tr>`
+        : filtered.map((t, i) => {
+          const mg = Number(t.mg) || 0;
+          const sert = Number(t.sert) || 0;
+          const siang = Number(t.siang) || 0;
+          const totJam = mg + sert + siang;
+          const kk = Number(t.kk) || 0;
+          const ekskul = Number(t.ekskul) || 0;
+          const tahsin = Number(t.tahsin) || 0;
+          const bKK = kk * tarif.kk;
+          const bEks = ekskul * tarif.ekskul;
+          const bThs = tahsin * tarif.tahsin;
+          const bTotal = bKK + bEks + bThs;
+          return `
+            <tr class="hover:bg-emerald-50/40 transition">
+              <td class="py-2 px-2 text-center font-semibold text-slate-500 border-r border-slate-100">${i + 1}</td>
+              <td class="py-2 px-3 font-semibold text-slate-900 border-r border-slate-100">${escapeHtml(t.nama)}</td>
+              <td class="py-2 px-1.5 text-center text-slate-600 border-r border-slate-100">${mg || ''}</td>
+              <td class="py-2 px-1.5 text-center text-slate-600 border-r border-slate-100">${sert || ''}</td>
+              <td class="py-2 px-1.5 text-center text-slate-600 border-r border-slate-100">${siang || ''}</td>
+              <td class="py-2 px-1.5 text-center font-bold text-emerald-900 bg-emerald-50/40 border-r border-slate-200">${totJam}</td>
+              <td class="py-1 px-1 border-r border-slate-100">
+                <input type="number" min="0" value="${kk}" onchange="updateTahsinField('${t.id}','kk',this.value)" class="cell-input text-center font-semibold text-emerald-900" />
+              </td>
+              <td class="py-2 px-2 text-right font-medium text-slate-700 border-r border-slate-200 whitespace-nowrap">${bKK > 0 ? formatRupiah(bKK) : '-'}</td>
+              <td class="py-1 px-1 border-r border-slate-100">
+                <input type="number" min="0" value="${ekskul}" onchange="updateTahsinField('${t.id}','ekskul',this.value)" class="cell-input text-center font-semibold text-sky-900" />
+              </td>
+              <td class="py-2 px-2 text-right font-medium text-slate-700 border-r border-slate-200 whitespace-nowrap">${bEks > 0 ? formatRupiah(bEks) : '-'}</td>
+              <td class="py-1 px-1 border-r border-slate-100">
+                <input type="number" min="0" value="${tahsin}" onchange="updateTahsinField('${t.id}','tahsin',this.value)" class="cell-input text-center font-semibold text-amber-900" />
+              </td>
+              <td class="py-2 px-2 text-right font-medium text-slate-700 border-r border-slate-200 whitespace-nowrap">${bThs > 0 ? formatRupiah(bThs) : '-'}</td>
+              <td class="py-2 px-2 text-right font-extrabold text-emerald-950 bg-emerald-50/60 border-r border-slate-100 whitespace-nowrap">${bTotal > 0 ? formatRupiah(bTotal) : '-'}</td>
+              <td class="py-2 px-1 text-center">
+                <button onclick="deleteGuru('${t.id}')" title="Hapus" class="p-1 rounded-lg text-rose-500 hover:bg-rose-50"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+      const tot = getTotals();
+      document.getElementById('tahsin-tfoot').innerHTML = `
+        <tr>
+          <td colspan="2" class="py-3 px-3 text-right uppercase tracking-wide border-r border-emerald-200">TOTAL KESELURUHAN</td>
+          <td class="py-3 px-1.5 text-center border-r border-emerald-200">${tot.mg.toLocaleString('id-ID')}</td>
+          <td class="py-3 px-1.5 text-center border-r border-emerald-200">${tot.sert.toLocaleString('id-ID')}</td>
+          <td class="py-3 px-1.5 text-center border-r border-emerald-200">${tot.siang.toLocaleString('id-ID')}</td>
+          <td class="py-3 px-1.5 text-center bg-emerald-100 border-r border-emerald-300">${tot.grandJP.toLocaleString('id-ID')}</td>
+          <td class="py-3 px-1.5 text-center border-r border-emerald-200">${tot.kk}</td>
+          <td class="py-3 px-2 text-right whitespace-nowrap border-r border-emerald-300">${formatRupiah(tot.bayarKK)}</td>
+          <td class="py-3 px-1.5 text-center border-r border-emerald-200">${tot.ekskul}</td>
+          <td class="py-3 px-2 text-right whitespace-nowrap border-r border-emerald-300">${formatRupiah(tot.bayarEkskul)}</td>
+          <td class="py-3 px-1.5 text-center border-r border-emerald-200">${tot.tahsin}</td>
+          <td class="py-3 px-2 text-right whitespace-nowrap border-r border-emerald-300">${formatRupiah(tot.bayarTahsin)}</td>
+          <td class="py-3 px-2 text-right text-sm bg-emerald-900 text-gold-400 whitespace-nowrap">${formatRupiah(tot.totalBayarAll)}</td>
+          <td></td>
+        </tr>
+      `;
+
+      document.getElementById('tahsin-signature-preview').innerHTML = buildSignatureHTML();
+    }
+
+    // ================= EXPORT EXCEL (.XLSX) MULTI-SHEET =================
+    function exportExcel() {
+      try {
+        const wb = XLSX.utils.book_new();
+        const s = state.surat;
+        const tot = getTotals();
+        const isOperator = currentUserRole === 'operator';
+
+        if (!isOperator) {
+          // Sheet 1: Surat Permohonan
+          const wsSurat = XLSX.utils.aoa_to_sheet([
+            ['معهد مصباح العلوم الحديث'],
+            ['MODERN ISLAMIC BOARDING SCHOOL MISBAHUL ULUM - EDUCATION DEPARTMENT'],
+            ['Jln. Tgk. Chik Di Paloh Sp. IV Paloh Kec. Muara Satu Kota Lhokseumawe Provinsi Aceh'],
+            ['Tahun Pelajaran ' + s.tapel],
+            [],
+            ['SURAT PERMOHONAN PENCAIRAN GAJI/HONOR GURU DAN TENAGA KEPENDIDIKAN'],
+            ['Nomor', s.nomor],
+            ['Lampiran', s.lampiran],
+            ['Perihal', s.perihal],
+            ['Bulan/Tahun', s.bulan],
+            ['Kepada Yth.', s.kepada],
+            ['Tanggal Surat', s.tanggal],
+            [],
+            [s.isi1],
+            [s.isi2],
+            [s.isi3],
+            [],
+            ['Mengetahui, Direktur Pesantren', '', 'Wadir Bid. Pengajaran'],
+            [s.direktur, '', s.wadir]
+          ]);
+          XLSX.utils.book_append_sheet(wb, wsSurat, 'Surat Permohonan');
+
+          // Sheet 2: Struktur Guru
+          const strukturRows = state.teachers.map((t, i) => [i + 1, t.nama, t.jabatan, t.status, t.wali, t.ket]);
+          const wsStruktur = XLSX.utils.aoa_to_sheet([
+            ['NO', 'NAMA GURU', 'JABATAN', 'STATUS GURU', 'WALI KELAS', 'KET'],
+            ...strukturRows
+          ]);
+          XLSX.utils.book_append_sheet(wb, wsStruktur, 'Struktur Guru');
+
+          // Sheet 3: Jam Mengajar
+          const jamRows = state.teachers.map((t, i) => [i + 1, t.nama, t.mg, t.sert, t.siang, (Number(t.mg) || 0) + (Number(t.sert) || 0) + (Number(t.siang) || 0), t.jamKet]);
+          const wsJam = XLSX.utils.aoa_to_sheet([
+            ['NO', 'NAMA GURU', 'MG PMMU', 'SERT/INP/PNS', 'BELAJAR SIANG', 'TOTAL', 'KET'],
+            ...jamRows,
+            ['', 'TOTAL', tot.mg, tot.sert, tot.siang, tot.grandJP, '']
+          ]);
+          XLSX.utils.book_append_sheet(wb, wsJam, 'Jam Mengajar');
+        }
+
+        // Sheet 4: Amprah Tahsin, Ekskul & KT (Wadir & Operator)
+        const trf = state.tarif || { kk: 25000, ekskul: 25000, tahsin: 12500 };
+        const tahsinRows = state.teachers.map((t, i) => {
+          const mg = Number(t.mg) || 0, sert = Number(t.sert) || 0, siang = Number(t.siang) || 0;
+          const kk = Number(t.kk) || 0, eks = Number(t.ekskul) || 0, ths = Number(t.tahsin) || 0;
+          const bKK = kk * trf.kk, bEks = eks * trf.ekskul, bThs = ths * trf.tahsin;
+          return [i + 1, t.nama, mg, sert, siang, mg + sert + siang, kk, bKK, eks, bEks, ths, bThs, bKK + bEks + bThs];
+        });
+        const wsTahsin = XLSX.utils.aoa_to_sheet([
+          ['MISBAHUL ULUM MODERN ISLAMIC BOARDING SCHOOL - EDUCATION DEPARTMENT'],
+          ['AMPRAH TAHSIN, EKSKUL & KITAB KUNING — ' + s.bulan],
+          ['Tarif K. Kuning:', trf.kk, 'Tarif Ekskul:', trf.ekskul, 'Tarif Tahsin:', trf.tahsin],
+          [],
+          ['NO', 'NAMA GURU', 'MG PMMU', 'SERT/INP/PNS', 'BELAJAR SIANG', 'TOTAL JAM', 'JML K. KUNING', 'BAYAR K. KUNING', 'JML EKSKUL', 'BAYAR EKSKUL', 'JML TAHSIN', 'BAYAR TAHSIN', 'TOTAL BAYAR'],
+          ...tahsinRows,
+          ['', 'TOTAL', tot.mg, tot.sert, tot.siang, tot.grandJP, tot.kk, tot.bayarKK, tot.ekskul, tot.bayarEkskul, tot.tahsin, tot.bayarTahsin, tot.totalBayarAll]
+        ]);
+        XLSX.utils.book_append_sheet(wb, wsTahsin, 'Amprah Tahsin & KT');
+
+        // Sheet 5: Izin & Pengganti (Wadir & Operator)
+        const izinRows = state.teachers.map((t, i) => [i + 1, t.nama, t.izDinas, t.izTerlambat, t.izSakit, t.izAlpa, t.izIzin, t.izTahfiz, t.izTahsin, t.pengganti, t.izinKet]);
+        const wsIzin = XLSX.utils.aoa_to_sheet([
+          ['NO', 'NAMA GURU', 'DINAS', 'TERLAMBAT', 'SAKIT', 'ALPA', 'IZIN', 'IZIN TAHFIZ', 'IZIN TAHSIN', 'PENGGANTI', 'KET'],
+          ...izinRows,
+          ['', 'TOTAL', tot.dinas, tot.terlambat, tot.sakit, tot.alpa, tot.izin, tot.tahfiz, tot.tahsin, tot.pengganti, '']
+        ]);
+        XLSX.utils.book_append_sheet(wb, wsIzin, 'Izin & Pengganti');
+
+        if (!isOperator) {
+          // Sheet 6: Izin Dinas
+          const dinasRows = state.dinasLogs.map((d, i) => [i + 1, formatTglID(d.tgl), d.nama, d.ket, d.sesi, d.jp]);
+          const wsDinas = XLSX.utils.aoa_to_sheet([
+            ['NO', 'TGL IZIN', 'NAMA GURU', 'KETERANGAN', 'SESI', 'JP'],
+            ...dinasRows,
+            ['', '', '', '', 'TOTAL JP', tot.dinasLogJP]
+          ]);
+          XLSX.utils.book_append_sheet(wb, wsDinas, 'Izin Dinas');
+        }
+
+        const safeName = (s.bulan || 'Amprah').replace(/[^a-zA-Z0-9_-]/g, '_');
+        XLSX.writeFile(wb, `Amprah_PMMU_${safeName}.xlsx`);
+        showToast('File Excel berhasil diunduh!');
+      } catch (e) {
+        console.error(e);
+        showToast('Gagal mengekspor Excel', 'error');
+      }
+    }
+
+    // ================= PRINT / PDF =================
+    function buildPrintSection(type) {
+      const tot = getTotals();
+      if (type === 'surat') return `<div>${buildSuratBodyHTML()}</div>`;
+      if (type === 'struktur') {
+        return `
+          <div>
+            ${buildKopHTML('STRUKTUR MAJELIS GURU TETAP — ' + state.surat.bulan)}
+            <table class="print-table">
+              <thead><tr><th>NO</th><th>NAMA</th><th>JABATAN</th><th>STATUS</th><th>WALI KELAS</th><th>KET</th></tr></thead>
+              <tbody>${state.teachers.map((t, i) => `
+                <tr><td style="text-align:center">${i + 1}</td><td>${escapeHtml(t.nama)}</td><td style="white-space:pre-line">${escapeHtml(t.jabatan)}</td><td style="text-align:center">${escapeHtml(t.status)}</td><td style="text-align:center">${escapeHtml(t.wali)}</td><td style="text-align:center">${escapeHtml(t.ket)}</td></tr>
+              `).join('')}</tbody>
+            </table>
+            ${buildSignatureHTML()}
+          </div>
+        `;
+      }
+      if (type === 'jam') {
+        return `
+          <div>
+            ${buildKopHTML('REKAP JUMLAH JAM MENGAJAR — ' + state.surat.bulan)}
+            <table class="print-table">
+              <thead><tr><th>NO</th><th>NAMA GURU</th><th>MG PMMU</th><th>SERT/INP/PNS</th><th>BELAJAR SIANG</th><th>TOTAL</th><th>KET</th></tr></thead>
+              <tbody>${state.teachers.map((t, i) => `
+                <tr><td style="text-align:center">${i + 1}</td><td>${escapeHtml(t.nama)}</td><td style="text-align:center">${t.mg || 0}</td><td style="text-align:center">${t.sert || 0}</td><td style="text-align:center">${t.siang || 0}</td><td style="text-align:center;font-weight:700">${(Number(t.mg) || 0) + (Number(t.sert) || 0) + (Number(t.siang) || 0)}</td><td style="text-align:center">${escapeHtml(t.jamKet)}</td></tr>
+              `).join('')}</tbody>
+              <tfoot><tr><th colspan="2">TOTAL</th><th>${tot.mg}</th><th>${tot.sert}</th><th>${tot.siang}</th><th>${tot.grandJP}</th><th></th></tr></tfoot>
+            </table>
+            ${buildSignatureHTML()}
+          </div>
+        `;
+      }
+      if (type === 'tahsin') {
+        const trf = state.tarif || { kk: 25000, ekskul: 25000, tahsin: 12500 };
+        return `
+          <div>
+            ${buildKopHTML('AMPRAH TAHSIN, EKSKUL & KITAB KUNING — ' + state.surat.bulan)}
+            <table class="print-table">
+              <thead>
+                <tr>
+                  <th>NO</th><th>NAMA GURU</th><th>PMMU</th><th>SERT</th><th>SIANG</th><th>TOTAL</th>
+                  <th>K. KUNING</th><th>BAYAR KK</th><th>EKSKUL</th><th>BAYAR EKS</th><th>TAHSIN</th><th>BAYAR THS</th><th>TOTAL BAYAR</th>
+                </tr>
+              </thead>
+              <tbody>${state.teachers.map((t, i) => {
+                const mg = Number(t.mg) || 0, sert = Number(t.sert) || 0, siang = Number(t.siang) || 0;
+                const kk = Number(t.kk) || 0, eks = Number(t.ekskul) || 0, ths = Number(t.tahsin) || 0;
+                const bKK = kk * trf.kk, bEks = eks * trf.ekskul, bThs = ths * trf.tahsin;
+                return `<tr>
+                  <td style="text-align:center">${i + 1}</td><td>${escapeHtml(t.nama)}</td>
+                  <td style="text-align:center">${mg || ''}</td><td style="text-align:center">${sert || ''}</td><td style="text-align:center">${siang || ''}</td><td style="text-align:center;font-weight:700">${mg + sert + siang}</td>
+                  <td style="text-align:center">${kk || ''}</td><td style="text-align:right">${bKK ? formatRupiah(bKK) : '-'}</td>
+                  <td style="text-align:center">${eks || ''}</td><td style="text-align:right">${bEks ? formatRupiah(bEks) : '-'}</td>
+                  <td style="text-align:center">${ths || ''}</td><td style="text-align:right">${bThs ? formatRupiah(bThs) : '-'}</td>
+                  <td style="text-align:right;font-weight:700">${(bKK + bEks + bThs) ? formatRupiah(bKK + bEks + bThs) : '-'}</td>
+                </tr>`;
+              }).join('')}</tbody>
+              <tfoot>
+                <tr>
+                  <th colspan="2">TOTAL</th><th>${tot.mg}</th><th>${tot.sert}</th><th>${tot.siang}</th><th>${tot.grandJP}</th>
+                  <th>${tot.kk}</th><th style="text-align:right">${formatRupiah(tot.bayarKK)}</th>
+                  <th>${tot.ekskul}</th><th style="text-align:right">${formatRupiah(tot.bayarEkskul)}</th>
+                  <th>${tot.tahsin}</th><th style="text-align:right">${formatRupiah(tot.bayarTahsin)}</th>
+                  <th style="text-align:right">${formatRupiah(tot.totalBayarAll)}</th>
+                </tr>
+              </tfoot>
+            </table>
+            ${buildSignatureHTML()}
+          </div>
+        `;
+      }
+      if (type === 'izin') {
+        return `
+          <div>
+            ${buildKopHTML('REKAP IZIN & PENGGANTI — ' + state.surat.bulan)}
+            <table class="print-table">
+              <thead><tr><th>NO</th><th>NAMA GURU</th><th>DINAS</th><th>TERLAMBAT</th><th>SAKIT</th><th>ALPA</th><th>IZIN</th><th>TAHFIZ</th><th>TAHSIN</th><th>PENGGANTI</th><th>KET</th></tr></thead>
+              <tbody>${state.teachers.map((t, i) => `
+                <tr><td style="text-align:center">${i + 1}</td><td>${escapeHtml(t.nama)}</td><td style="text-align:center">${t.izDinas || ''}</td><td style="text-align:center">${t.izTerlambat || ''}</td><td style="text-align:center">${t.izSakit || ''}</td><td style="text-align:center">${t.izAlpa || ''}</td><td style="text-align:center">${t.izIzin || ''}</td><td style="text-align:center">${t.izTahfiz || ''}</td><td style="text-align:center">${t.izTahsin || ''}</td><td style="text-align:center">${t.pengganti || ''}</td><td style="text-align:center">${escapeHtml(t.izinKet)}</td></tr>
+              `).join('')}</tbody>
+              <tfoot><tr><th colspan="2">TOTAL</th><th>${tot.dinas}</th><th>${tot.terlambat}</th><th>${tot.sakit}</th><th>${tot.alpa}</th><th>${tot.izin}</th><th>${tot.tahfiz}</th><th>${tot.tahsin}</th><th>${tot.pengganti}</th><th></th></tr></tfoot>
+            </table>
+            ${buildSignatureHTML()}
+          </div>
+        `;
+      }
+      if (type === 'dinas') {
+        return `
+          <div>
+            ${buildKopHTML('KETERANGAN IZIN DINAS PESANTREN — ' + state.surat.bulan)}
+            <table class="print-table">
+              <thead><tr><th>NO</th><th>TGL IZIN</th><th>NAMA GURU</th><th>KETERANGAN</th><th>SESI</th><th>JP</th></tr></thead>
+              <tbody>${state.dinasLogs.map((d, i) => `
+                <tr><td style="text-align:center">${i + 1}</td><td style="text-align:center">${formatTglID(d.tgl)}</td><td>${escapeHtml(d.nama)}</td><td>${escapeHtml(d.ket)}</td><td style="text-align:center">${escapeHtml(d.sesi)}</td><td style="text-align:center">${d.jp}</td></tr>
+              `).join('')}</tbody>
+              <tfoot><tr><th colspan="5">TOTAL JP</th><th>${tot.dinasLogJP}</th></tr></tfoot>
+            </table>
+            ${buildSignatureHTML()}
+          </div>
+        `;
+      }
+      return '';
+    }
+
+    function printDocument(mode) {
+      document.getElementById('print-menu').classList.add('hidden');
+      const area = document.getElementById('print-area');
+      const isOperator = currentUserRole === 'operator';
+      if (mode === 'bundle') {
+        if (isOperator) {
+          area.innerHTML = [
+            buildPrintSection('tahsin'),
+            `<div class="print-page-break">${buildPrintSection('izin')}</div>`
+          ].join('');
+        } else {
+          area.innerHTML = [
+            buildPrintSection('surat'),
+            `<div class="print-page-break">${buildPrintSection('struktur')}</div>`,
+            `<div class="print-page-break">${buildPrintSection('jam')}</div>`,
+            `<div class="print-page-break">${buildPrintSection('tahsin')}</div>`,
+            `<div class="print-page-break">${buildPrintSection('izin')}</div>`,
+            `<div class="print-page-break">${buildPrintSection('dinas')}</div>`
+          ].join('');
+        }
+      } else {
+        const target = currentTab === 'dashboard' ? 'surat' : currentTab;
+        area.innerHTML = buildPrintSection(target);
+      }
+      setTimeout(() => window.print(), 150);
+    }
+
+    // ================= BACKUP / RESTORE / RESET =================
+    function backupJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Backup_Amprah_PMMU_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('File backup JSON berhasil diunduh');
+    }
+
+    function restoreJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed.surat || !Array.isArray(parsed.teachers)) throw new Error('Invalid');
+          state = parsed;
+          saveState();
+          loadSuratForm();
+          renderAll();
+          showToast('Data berhasil dipulihkan dari JSON');
+        } catch {
+          showToast('Format file JSON tidak valid', 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function confirmResetData() {
+      openConfirm(
+        'Reset ke Data Asli Nov 2026?',
+        'Semua perubahan lokal Anda akan diganti kembali dengan data asli PDF November 2026.',
+        () => {
+          state = getDefaultState();
+          saveState();
+          loadSuratForm();
+          renderAll();
+          showToast('Data berhasil direset ke asli November 2026');
+        }
+      );
+    }
+
+    function confirmNewMonth() {
+      openConfirm(
+        'Duplikat / Mulai Bulan Baru?',
+        'Struktur 95 guru akan tetap dipertahankan, namun seluruh angka Jam Mengajar, Tahsin/Ekskul/KT, Izin, Pengganti, dan Log Izin Dinas akan direset ke 0 agar siap direkap untuk bulan baru.',
+        () => {
+          state.teachers = state.teachers.map(t => ({
+            ...t,
+            mg: 0, sert: 0, siang: 0, jamKet: '',
+            kk: 0, ekskul: 0, tahsin: 0,
+            izDinas: 0, izTerlambat: 0, izSakit: 0, izAlpa: 0, izIzin: 0, izTahfiz: 0, izTahsin: 0, pengganti: 0, izinKet: ''
+          }));
+          state.dinasLogs = [];
+          saveState();
+          renderAll();
+          showToast('Siap untuk rekap bulan baru! Jangan lupa ubah nama bulan.');
+        }
+      );
+    }
+
+    function renderAll() {
+      renderDashboard();
+      renderSuratPreview();
+      renderStruktur();
+      renderJam();
+      renderTahsin();
+      renderIzin();
+      renderDinas();
+      lucide.createIcons();
+    }
+
+    // Init
+    window.addEventListener('DOMContentLoaded', () => {
+      loadSuratForm();
+      const savedRole = localStorage.getItem(SESSION_KEY);
+      if (savedRole === 'wadir' || savedRole === 'operator') {
+        currentUserRole = savedRole;
+        document.getElementById('login-overlay').classList.add('hidden');
+        applyRoleAccess();
+      } else {
+        document.getElementById('login-overlay').classList.remove('hidden');
+        renderAll();
+      }
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
